@@ -1,12 +1,12 @@
 import {
   type ComponentType,
   type ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
   useState,
 } from 'react';
-import { useStableCallback } from '@krutoo/utils/react';
 import { BehaviorContext } from '../../context/behavior.ts';
 import { isExpressionNotation, useEvaluate } from '../../hooks/use-evaluate.ts';
 import { useShallowEqual } from '../../hooks/use-shallow-equal.ts';
@@ -34,12 +34,12 @@ export const ExpressionInterceptor: ExpressionInterceptorComponent = <
   T extends ComponentType<object>,
 >({
   component: Component,
-  props,
+  props: rawProps,
 }: ExpressionInterceptorProps<T>): ReactNode => {
   const { events } = useContext(BehaviorContext);
   const evaluate = useEvaluate();
 
-  const stableProps = useShallowEqual(props);
+  const stableProps = useShallowEqual(rawProps);
   const [state, setState] = useState<State>(initialState);
 
   const expressionKeys = useMemo(() => {
@@ -48,18 +48,18 @@ export const ExpressionInterceptor: ExpressionInterceptorComponent = <
     );
   }, [stableProps]);
 
-  const evaluateProps = useStableCallback(() => {
+  const evaluateProps = useCallback(() => {
     const result: Record<string, unknown> = {};
 
     expressionKeys.forEach(propKey => {
-      result[propKey] = evaluate((props as UnknownProps)[propKey] as string);
+      result[propKey] = evaluate((stableProps as UnknownProps)[propKey] as string);
     });
 
     setState({
       actual: true,
       computed: result,
     });
-  });
+  }, [stableProps, evaluate, expressionKeys]);
 
   useEffect(() => {
     return events.anyStateChanged.subscribe(() => {
@@ -88,7 +88,7 @@ export const ExpressionInterceptor: ExpressionInterceptorComponent = <
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return <Component {...props} {...(state.computed as any)} />;
+  return <Component {...stableProps} {...(state.computed as any)} />;
 };
 
 ExpressionInterceptor.displayName = 'ExpressionInterceptor';
