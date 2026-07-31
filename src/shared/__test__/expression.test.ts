@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { evaluate } from '../expression.ts';
+import { createContextFromObject, evaluate } from '../expression.ts';
 
 describe('evaluate', () => {
   test('should correctly evaluate expressions', () => {
@@ -32,8 +32,10 @@ describe('evaluate', () => {
     assert.equal(
       144,
       evaluate('quad(age)', {
-        age: 12,
-        quad: (n: number) => n * n,
+        context: createContextFromObject({
+          age: 12,
+          quad: (n: number) => n * n,
+        }),
       }),
     );
   });

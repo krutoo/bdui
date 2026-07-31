@@ -29,7 +29,12 @@ export function useEvaluate(): (expression: string) => unknown {
         return elements.get(targetId)?.store?.get() as S | undefined;
       };
 
-      const builtinContext = {
+      const builtinContext: Record<string, unknown> = {
+        // state:
+        stateOf: (targetId: string) => {
+          return getState(targetId);
+        },
+
         valueOf: (targetId: string) => {
           return String(getState<{ value: string }>(targetId)?.value ?? '');
         },
@@ -42,18 +47,25 @@ export function useEvaluate(): (expression: string) => unknown {
           return String(getState<{ status: unknown }>(targetId)?.status);
         },
 
-        stateOf: (targetId: string) => {
-          return getState(targetId);
-        },
-
+        // std:
         concat: (...rest: unknown[]): string => {
           return rest.join('');
+        },
+
+        lastOf(value: string | unknown[]): unknown {
+          return value[value.length - 1];
         },
       };
 
       const result = evaluate(cleanExpression, {
-        ...extraContext,
-        ...builtinContext,
+        context: {
+          has(identifier) {
+            return identifier in builtinContext || (!!extraContext && identifier in extraContext);
+          },
+          get(identifier) {
+            return builtinContext[identifier] ?? extraContext?.[identifier];
+          },
+        },
       });
 
       return result;

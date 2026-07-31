@@ -1,5 +1,31 @@
 const COMPARISON_OPERATORS = ['==', '!=', '>', '<', '>=', '<='];
 
+export interface EvaluationContext {
+  has: (identifier: string) => boolean;
+  get: (identifier: string) => unknown;
+}
+
+export interface EvaluateOptions {
+  context?: EvaluationContext;
+}
+
+/**
+ * Utility function to create evaluation context from object.
+ * Every property of object will be available as variable in evaluated string.
+ * @param object Object.
+ * @returns Context.
+ */
+export function createContextFromObject(object: Record<string, unknown>): EvaluationContext {
+  return {
+    has(identifier) {
+      return identifier in object;
+    },
+    get(identifier) {
+      return object[identifier];
+    },
+  };
+}
+
 /**
  * Evaluates expression.
  *
@@ -24,7 +50,7 @@ const COMPARISON_OPERATORS = ['==', '!=', '>', '<', '>=', '<='];
  * console.log(result); // 'guest'
  * ```
  */
-export function evaluate(expression: string, context: Record<string, unknown> = {}): unknown {
+export function evaluate(expression: string, { context }: EvaluateOptions = {}): unknown {
   const tokens = tokenize(expression);
   let index = 0;
 
@@ -146,7 +172,7 @@ export function evaluate(expression: string, context: Record<string, unknown> = 
     const token = peek();
 
     if (!token) {
-      throw new Error('Неожиданный конец выражения');
+      throw new Error('Unexpected end of expression');
     }
 
     if (token === '!') {
@@ -197,10 +223,10 @@ export function evaluate(expression: string, context: Record<string, unknown> = 
       // Ситуация А: Это вызов корневой функции (следом идет скобка)
       if (peek() === '(') {
         const args = parseArguments();
-        const fn = context[token];
+        const fn = context?.get(token);
 
         if (typeof fn !== 'function') {
-          throw new Error(`Функция ${token} не найдена`);
+          throw new Error(`Function "${token}" is not defined`);
         }
 
         currentResult = fn(...args);
@@ -208,11 +234,11 @@ export function evaluate(expression: string, context: Record<string, unknown> = 
 
       // Ситуация Б: Это обычная переменная или объект
       else {
-        if (!(token in context)) {
-          throw new Error(`Переменная ${token} не найдена`);
+        if (!context?.has(token)) {
+          throw new Error(`Variable "${token}" is not defined`);
         }
 
-        currentResult = context[token];
+        currentResult = context.get(token);
       }
 
       // После получения стартового значения (из функции или переменной)
@@ -222,11 +248,11 @@ export function evaluate(expression: string, context: Record<string, unknown> = 
         const property = consume()!; // Забираем имя свойства
 
         if (!/^[a-zA-Z_]\w*$/.test(property)) {
-          throw new Error(`Невалидное имя свойства: ${property}`);
+          throw new Error(`Invalid property name: "${property}"`);
         }
 
         if (currentResult === null || currentResult === undefined) {
-          throw new Error(`Невозможно прочитать свойство ${property} у null/undefined`);
+          throw new Error(`Cannot read property "${property}" of null/undefined`);
         }
 
         currentResult = currentResult[property];
@@ -235,7 +261,7 @@ export function evaluate(expression: string, context: Record<string, unknown> = 
       return currentResult;
     }
 
-    throw new Error(`Неожиданный токен: ${token}`);
+    throw new Error(`Unexpected token: ${token}`);
   };
 
   return parseOr();
