@@ -5,6 +5,7 @@ import { Defer } from './components/defer/mod.ts';
 import { Display } from './components/display/mod.ts';
 import { Each } from './components/each/mod.ts';
 import { Form } from './components/form/mod.ts';
+import { InfiniteQuery } from './components/infinite-query/mod.ts';
 import { Query } from './components/query/mod.ts';
 import { State } from './components/state/mod.ts';
 
@@ -25,4 +26,5 @@ export const CoreComponents: CoreComponentsMap = {
   [State.displayName]: State,
   [State.Insertion.displayName]: State.Insertion,
   [State.Removal.displayName]: State.Removal,
+  [InfiniteQuery.displayName]: InfiniteQuery,
 };

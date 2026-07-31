@@ -39,6 +39,7 @@ export { Each, type EachProps } from './components/each/mod.ts';
 export { Form, type FormProps } from './components/form/mod.ts';
 export { Query, type QueryProps } from './components/query/mod.ts';
 export { State, type StateProps } from './components/state/mod.ts';
+export { InfiniteQuery, type InfiniteQueryProps } from './components/infinite-query/mod.ts';
 
 // hooks
 export { useEvaluate } from './hooks/use-evaluate.ts';
