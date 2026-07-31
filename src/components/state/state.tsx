@@ -31,7 +31,7 @@ export const State: StateComponent = ({ id, init: initialParams }) => {
       type: 'State',
       id,
       store,
-      actions: {},
+      commands: {},
     });
 
     return () => {

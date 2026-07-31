@@ -116,7 +116,7 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
       type: 'InfiniteQuery',
       id,
       store,
-      actions: {
+      commands: {
         fetchNextPage,
         invalidate,
       },

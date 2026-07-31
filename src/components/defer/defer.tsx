@@ -70,7 +70,7 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
           const replacers = await retrieveReplacers(response);
 
           for (const { elementId, tree } of replacers) {
-            elements.get(elementId)?.actions?.fill?.(tree);
+            elements.get(elementId)?.commands?.fill?.(tree);
           }
 
           store.set({
@@ -85,7 +85,7 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
       type: 'Deferred',
       id,
       store,
-      actions: {
+      commands: {
         fill(tree: Element | Primitive) {
           if (!Object.is(tree, store.get().tree)) {
             store.set({

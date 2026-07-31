@@ -22,7 +22,7 @@ interface FieldEntry {
 }
 
 /**
- * Form. Makes HTTP-request according to props by running `submit` action.
+ * Form. Makes HTTP-request according to props by running `submit` command.
  * @param props Props.
  * @returns `ReactNode`.
  */
@@ -94,9 +94,9 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
       const { onSubmitDone } = propsRef.current;
 
       if (onSubmitDone) {
-        const action = elements.get(onSubmitDone);
+        const command = elements.get(onSubmitDone);
 
-        action?.actions?.run?.();
+        command?.commands?.run?.();
       }
     } catch (error) {
       const { onSubmitFail } = propsRef.current;
@@ -107,9 +107,9 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
       });
 
       if (onSubmitFail) {
-        const action = elements.get(onSubmitFail);
+        const command = elements.get(onSubmitFail);
 
-        action?.actions?.run?.();
+        command?.commands?.run?.();
       }
     }
   });
@@ -123,7 +123,7 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
       type: 'Form',
       id,
       store,
-      actions: {
+      commands: {
         submit,
       },
     });

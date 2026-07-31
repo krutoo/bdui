@@ -38,7 +38,7 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
       type: 'Query',
       id,
       store,
-      actions: {
+      commands: {
         invalidate() {
           // @todo реализовать
         },

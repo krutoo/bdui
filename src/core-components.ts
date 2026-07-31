@@ -1,5 +1,5 @@
 import { type ComponentType, Fragment } from 'react';
-import { Action } from './components/action/mod.ts';
+import { Command } from './components/command/mod.ts';
 import { Condition } from './components/condition/mod.ts';
 import { Defer } from './components/defer/mod.ts';
 import { Display } from './components/display/mod.ts';
@@ -15,8 +15,8 @@ export interface CoreComponentsMap {
 
 export const CoreComponents: CoreComponentsMap = {
   Fragment,
-  [Action.displayName]: Action,
-  [Action.Sequence.displayName]: Action.Sequence,
+  [Command.displayName]: Command,
+  [Command.Sequence.displayName]: Command.Sequence,
   [Condition.displayName]: Condition,
   [Defer.displayName]: Defer,
   [Form.displayName]: Form,

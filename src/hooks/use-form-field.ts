@@ -58,7 +58,7 @@ export function useFormField({ id, name, defaultValue }: UseFieldOptions): UseFi
       type: 'Form.Field',
       id,
       store,
-      actions: {},
+      commands: {},
     });
 
     return () => {

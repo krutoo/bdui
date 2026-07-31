@@ -13,10 +13,10 @@ export interface FormProps {
   /** Valid HTTP method, for example "GET". */
   method?: string;
 
-  /** Id of runnable element (action) to run after successful response. */
+  /** Id of runnable element (command) to run after successful response. */
   onSubmitDone?: string;
 
-  /** Id of runnable element (action) to run after response failure. */
+  /** Id of runnable element (command) to run after response failure. */
   onSubmitFail?: string;
 
   // @todo поддержать

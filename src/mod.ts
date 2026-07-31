@@ -31,7 +31,7 @@ export {
 
 // components
 export { CoreComponents, type CoreComponentsMap } from './core-components.ts';
-export { Action, type ActionProps } from './components/action/mod.ts';
+export { Command, type CommandProps } from './components/command/mod.ts';
 export { Condition, type ConditionProps } from './components/condition/mod.ts';
 export { Defer, type DeferProps } from './components/defer/mod.ts';
 export { Display, type DisplayProps } from './components/display/mod.ts';

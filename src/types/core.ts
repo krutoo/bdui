@@ -20,7 +20,7 @@ export interface ElementRegistryItem<State = unknown> {
   store?: Store<State>;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  actions: Record<string, ((...args: any[]) => any) | undefined>;
+  commands: Record<string, ((...args: any[]) => any) | undefined>;
 }
 
 export interface CoreEvents {

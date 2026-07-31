@@ -1,19 +1,19 @@
 import { useContext, useEffect } from 'react';
-import { ActionSequenceContext } from '../../context/action.ts';
 import { BehaviorContext } from '../../context/behavior.ts';
-import { ActionSequence } from './sequence.tsx';
-import type { ActionComponent } from './types.ts';
+import { CommandSequenceContext } from '../../context/command.ts';
+import { CommandSequence } from './sequence.tsx';
+import type { CommandComponent } from './types.ts';
 
 /**
- * Action component. Renders nothing.
- * "Actions" is way to interact with elements.
- * This component is way to declare some action and add id for it.
+ * Command component. Renders nothing.
+ * "Commands" is way to interact with elements.
+ * This component is way to declare some command and add id for it.
  *
  * @param props Props.
  * @returns `ReactNode`.
  *
  * For example if you have Button and Modal components,
- * you can define `open` action for Modal and click action for Button.
+ * you can define `open` command for Modal and `click` command for Button.
  * Than you can say that when button clicks, modal should be opened.
  *
  * In markup it can be look like this:
@@ -21,13 +21,13 @@ import type { ActionComponent } from './types.ts';
  * <>
  *  <Button onClick='openMyModal'>Open</Button>
  *  <Modal id='myModal'>Hello</Modal>
- *  <Action id='openMyModal' type='open' for='myModal' />
+ *  <Command id='openMyModal' type='open' for='myModal' />
  * </>
  * ```
  */
-export const Action: ActionComponent = ({ id, type, target: target }) => {
+export const Command: CommandComponent = ({ id, type, for: target }) => {
   const { elements } = useContext(BehaviorContext);
-  const { registerAction } = useContext(ActionSequenceContext);
+  const { registerCommand } = useContext(CommandSequenceContext);
 
   useEffect(() => {
     if (!id || !target || !type) {
@@ -35,13 +35,13 @@ export const Action: ActionComponent = ({ id, type, target: target }) => {
     }
 
     elements.set(id, {
-      type: 'Action',
+      type: 'Command',
       id,
-      actions: {
+      commands: {
         run() {
           const item = elements.get(target);
 
-          item?.actions?.[type]?.();
+          item?.commands?.[type]?.();
         },
       },
     });
@@ -52,11 +52,11 @@ export const Action: ActionComponent = ({ id, type, target: target }) => {
       return;
     }
 
-    return registerAction({ type, target });
-  }, [type, target, registerAction]);
+    return registerCommand({ type, target });
+  }, [type, target, registerCommand]);
 
   return null;
 };
 
-Action.displayName = 'Action';
-Action.Sequence = ActionSequence;
+Command.displayName = 'Command';
+Command.Sequence = CommandSequence;

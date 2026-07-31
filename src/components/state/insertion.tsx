@@ -6,7 +6,7 @@ import { fill } from '../../utils/param.ts';
 import type { StateInsertionProps } from './types.ts';
 
 /**
- * Defines state insertion action.
+ * Defines state insertion command.
  * @param props Props.
  * @returns `ReactNode`.
  */
@@ -18,7 +18,7 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
   const { elements } = useContext(BehaviorContext);
   const evaluateParam = useParamEval();
 
-  // @todo также зарегистрироваться для Action.Sequence?
+  // @todo также зарегистрироваться для Command.Sequence?
   useEffect(() => {
     if (!id) {
       return;
@@ -27,7 +27,7 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
     elements.set(id, {
       id,
       type: 'State.Insertion',
-      actions: {
+      commands: {
         run() {
           if (!target || !value) {
             return;

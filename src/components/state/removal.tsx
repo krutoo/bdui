@@ -5,7 +5,7 @@ import { BehaviorContext } from '../../context/behavior.ts';
 import type { StateRemovalProps } from './types.ts';
 
 /**
- * Defines state removal action.
+ * Defines state removal command.
  * @param props Props.
  * @returns `ReactNode`.
  */
@@ -16,7 +16,7 @@ export const StateRemoval: CoreComponent<'State.Removal', StateRemovalProps> = (
 }) => {
   const { elements } = useContext(BehaviorContext);
 
-  // @todo также зарегистрироваться для Action.Sequence?
+  // @todo также зарегистрироваться для Command.Sequence?
   useEffect(() => {
     if (!id) {
       return;
@@ -25,7 +25,7 @@ export const StateRemoval: CoreComponent<'State.Removal', StateRemovalProps> = (
     elements.set(id, {
       id,
       type: 'State.Removal',
-      actions: {
+      commands: {
         run() {
           if (!target || !from) {
             return;

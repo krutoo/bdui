@@ -70,7 +70,7 @@ To make it work, your backend should return **element tree**, for example like t
     },
     {
       "type": "Button",
-      "props": { "action": "open", "actionTarget": "my_modal" },
+      "props": { "command": "open", "commandFor": "my_modal" },
       "children": ["Show modal"]
     },
     {
@@ -84,7 +84,7 @@ To make it work, your backend should return **element tree**, for example like t
         },
         {
           "type": "Button",
-          "props": { "action": "close", "actionTarget": "my_modal" },
+          "props": { "command": "close", "commandFor": "my_modal" },
           "children": ["Got it"]
         }
       ]
@@ -117,11 +117,13 @@ interface Element {
 Core components includes some useful entities that allows you to declare dynamic UI with complex logic.
 Here is overview.
 
-### `Action`
+### `Command`
 
-`Action` is element for attach some simple interaction to identifier and use it later.
+`Command` is element for attach some simple interaction to identifier and use it later.
 
-To explain how to use actions, lets define some custom components to see how it works. For example lets create `Button` and `Modal`, using SDK for React.
+It is just like **invoker commands** in HTML but with some extra features.
+
+To explain how to use commands, lets define some custom components to see how it works. For example lets create `Button` and `Modal`, using SDK for React.
 
 Start from `Button`:
 
@@ -132,11 +134,11 @@ export function Button({ children, onClick }) {
   const { elements } = useContext(BehaviorContext);
 
   const handleClick = () => {
-    // here we trying to find action in element registry
-    const actionElement = elements.get(onClick);
+    // here we trying to find command in element registry
+    const commandElement = elements.get(onClick);
 
-    // action element has `run` action, so we trying to call it
-    actionElement?.actions.run?.();
+    // command element has `run` command, so we trying to call it
+    commandElement?.commands.run?.();
   };
 
   return <button onClick={handleClick}>{children}</button>;
@@ -159,8 +161,8 @@ function Modal({ id, children }) {
       id,
       type: 'Modal',
       store,
-      actions: {
-        // we should define available actions here
+      commands: {
+        // we should define available commands here
         open: () => store.set({ open: true }),
         close: () => store.set({ open: false }),
       },
@@ -179,7 +181,7 @@ function Modal({ id, children }) {
 }
 ```
 
-Now we can declare **action to open modal** and button that will run this action:
+Now we can declare **command to open modal** and button that will run this command:
 
 ```tsx
 function App() {
@@ -187,7 +189,7 @@ function App() {
     <>
       <Button onClick='open_modal'>Show modal</Button>
 
-      <Action id='open_modal' type='open' target='my_modal' />
+      <Command id='open_modal' type='open' for='my_modal' />
 
       <Modal id='my_modal'>Hello from Modal!</Modal>
     </>
@@ -195,13 +197,13 @@ function App() {
 }
 ```
 
-As you can see, button receives string in `onClick` prop. This string is an identifier and button tries to find element with this id in registry and then call `run` method on found element. This element is our action.
+As you can see, button receives string in `onClick` prop. This string is an identifier and button tries to find element with this id in registry and then call `run` method on found element. This element is our command.
 
-Action always has a `run` method so next it does almost same operation under the hood and calls `open` method on found modal element. So it works and modal opened!
+Command always has a `run` method so next it does almost same operation under the hood and calls `open` method on found modal element. So it works and modal opened!
 
-Note that it is just an example and for simplicity you can rewrite `Button` for declaring action type and action target directly in `Button` props.
+Note that it is just an example and for simplicity you can rewrite `Button` for declaring command type and command target directly in `Button` props.
 
-WIP docs about `Action.Sequence`
+WIP docs about `Command.Sequence`
 
 ### `Condition`
 
@@ -248,7 +250,7 @@ const markup = (
 
 It runs HTTP requests and trying to get BDUI structures from response. You can control how to get BDUI from responses by `http.retrieveReplacers` option of provider.
 
-Supported `Defer` actions:
+Supported `Defer` commands:
 
 - `invalidate` - triggers refetch.
 
@@ -268,7 +270,7 @@ const markup = (
 );
 ```
 
-Supported `Form` actions:
+Supported `Form` commands:
 
 - `submit` - triggers form submit.
 
@@ -313,7 +315,7 @@ const markup = (
 );
 ```
 
-Supported `Query` actions:
+Supported `Query` commands:
 
 - `invalidate` - triggers refetch.
 
@@ -351,7 +353,7 @@ It renders nothing but you can render value from it by `Display` and also use it
 
 To define initial state you need to use _param definition_ list.
 
-You also can change state by `State.Insertion` and `State.Removal` actions.
+You also can change state by `State.Insertion` and `State.Removal` commands.
 
 ```tsx
 import { Display, State } from '@krutoo/bdui';
