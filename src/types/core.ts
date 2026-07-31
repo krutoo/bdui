@@ -25,7 +25,7 @@ export interface ElementRegistryItem<State = unknown> {
 
 export interface CoreEvents {
   readonly registryChanged: Subscribable;
-  readonly anyStoreChanged: Subscribable;
+  readonly anyStateChanged: Subscribable;
 }
 
 export interface CoreDependencies {

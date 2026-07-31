@@ -32,7 +32,7 @@ export class ElementRegistryImpl implements ElementRegistry {
           };
         },
       },
-      anyStoreChanged: {
+      anyStateChanged: {
         subscribe: fn => {
           this.anyStoreListeners.add(fn);
 

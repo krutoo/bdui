@@ -32,7 +32,7 @@ export const BehaviorContext: Context<BehaviorContextValue> = createContext<Beha
         return () => {};
       },
     },
-    anyStoreChanged: {
+    anyStateChanged: {
       subscribe() {
         return () => {};
       },

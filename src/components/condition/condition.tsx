@@ -31,7 +31,7 @@ export const Condition: CoreComponent<'Condition', ConditionProps> = ({
   useEffect(() => {
     sync();
 
-    return events.anyStoreChanged.subscribe(sync);
+    return events.anyStateChanged.subscribe(sync);
   }, [events, sync]);
 
   if (!shown) {

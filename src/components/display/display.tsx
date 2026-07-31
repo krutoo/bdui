@@ -30,7 +30,7 @@ export const Display: CoreComponent<'Display', DisplayProps> = ({ of: expression
 
     sync();
 
-    return events.anyStoreChanged.subscribe(sync);
+    return events.anyStateChanged.subscribe(sync);
   }, [events, evaluate, expression]);
 
   return content;

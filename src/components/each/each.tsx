@@ -56,7 +56,7 @@ export const Each: CoreComponent<'Each', EachProps> = ({
 
     sync();
 
-    return events.anyStoreChanged.subscribe(sync);
+    return events.anyStateChanged.subscribe(sync);
   }, [events, expression, evaluate]);
 
   return items?.map((item, index) => (

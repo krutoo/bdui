@@ -62,7 +62,7 @@ export const ExpressionInterceptor: ExpressionInterceptorComponent = <
   });
 
   useEffect(() => {
-    return events.anyStoreChanged.subscribe(() => {
+    return events.anyStateChanged.subscribe(() => {
       setState(prev => ({
         ...prev,
         actual: false,
