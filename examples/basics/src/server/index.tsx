@@ -6,15 +6,23 @@ import { Accordion } from '#components/accordion/mod.ts';
 import { Paragraph } from '#components/paragraph/mod.ts';
 import { Text } from '#components/text/mod.ts';
 import { ExamplePage } from '#pages/example-page/mod.ts';
-import { status, users } from './data.ts';
+import { posts, status, users } from './data.ts';
 
 const app = express();
 
 app.use(express.json());
 
+app.use(async (req, res, next) => {
+  if (req.query.delay) {
+    await wait(parseInt(`${req.query.delay}`) || 0);
+  }
+
+  next();
+});
+
 // API endpoints
 
-app.put('/status', (req, res) => {
+app.put('/status', async (req, res) => {
   if (req.body.status) {
     status.value = req.body.status;
     status.history.push({
@@ -27,16 +35,26 @@ app.put('/status', (req, res) => {
 });
 
 app.get('/users', async (req, res) => {
-  await wait(2000);
-
   res.contentType('application/json').send(JSON.stringify(users.slice(0, 10)));
+});
+
+app.get('/posts', async (req, res) => {
+  const limit = parseInt(`${req.query.limit ?? '10'}`) || 0;
+  const skip = parseInt(`${req.query.skip ?? '0'}`) || 0;
+
+  res.contentType('application/json').send(
+    JSON.stringify({
+      posts: posts.slice(skip, skip + limit),
+      limit,
+      skip,
+      total: posts.length,
+    }),
+  );
 });
 
 // BDUI endpoints:
 
 app.get('/bdui/page', async (req, res) => {
-  await wait(320);
-
   res.contentType('application/json').send(
     JSON.stringify(
       {
@@ -51,8 +69,6 @@ app.get('/bdui/page', async (req, res) => {
 });
 
 app.get('/bdui/status', async (req, res) => {
-  await wait(250);
-
   res.contentType('application/json').send(
     JSON.stringify({
       ui: {
@@ -79,8 +95,6 @@ app.get('/bdui/status', async (req, res) => {
 });
 
 app.get('/bdui/users', async (req, res) => {
-  await wait(750);
-
   res.contentType('application/json').send(
     JSON.stringify({
       ui: {

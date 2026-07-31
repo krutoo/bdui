@@ -52,7 +52,7 @@ export function Accordion({ id, children }: AccordionProps): ReactNode {
       type: 'modal',
       id,
       store,
-      actions: {
+      commands: {
         open() {
           setOpen(true);
         },

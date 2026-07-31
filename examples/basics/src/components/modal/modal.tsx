@@ -52,7 +52,7 @@ export function Modal({ id, children, defaultOpen }: ModalProps) {
       type: 'modal',
       id,
       store,
-      actions: {
+      commands: {
         open() {
           setOpen(true);
         },

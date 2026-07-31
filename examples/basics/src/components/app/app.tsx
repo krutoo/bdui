@@ -5,7 +5,7 @@ import { useQuery } from '@krutoo/utils/react';
 export function App(): ReactNode {
   const { data, status } = useQuery({
     query() {
-      return fetch('/api/bdui/page').then(
+      return fetch('/api/bdui/page?delay=320').then(
         res => res.json() as Promise<{ ui?: { tree?: Element } }>,
       );
     },

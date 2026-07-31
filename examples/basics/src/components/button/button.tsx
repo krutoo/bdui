@@ -1,28 +1,36 @@
-import { type ReactNode, useCallback, useContext, useEffect } from 'react';
-import { BehaviorContext } from '@krutoo/bdui';
+import { type ReactNode, useCallback, useContext, useEffect, useMemo } from 'react';
+import { BehaviorContext, useEvaluate } from '@krutoo/bdui';
 import styles from './button.m.css';
 
 export interface ButtonProps {
   id?: string;
   onClick?: string;
-  action?: string;
-  actionTarget?: string;
+  command?: string;
+  commandFor?: string;
   children?: ReactNode;
-  disabled?: boolean;
+  disabled?: boolean | string;
 }
 
-export function Button({ id, action, actionTarget, onClick, children, disabled }: ButtonProps) {
+export function Button({
+  id,
+  command,
+  commandFor,
+  onClick,
+  children,
+  disabled: disabledProp,
+}: ButtonProps) {
   const { elements } = useContext(BehaviorContext);
+  const evaluate = useEvaluate();
 
   const handleClick = useCallback(() => {
-    if (action && actionTarget) {
-      elements.get(actionTarget)?.actions?.[action]?.();
+    if (command && commandFor) {
+      elements.get(commandFor)?.commands?.[command]?.();
     }
 
     if (onClick) {
-      elements.get(onClick)?.actions?.run?.();
+      elements.get(onClick)?.commands?.run?.();
     }
-  }, [action, actionTarget, onClick, elements]);
+  }, [command, commandFor, onClick, elements]);
 
   useEffect(() => {
     if (!id) {
@@ -32,7 +40,7 @@ export function Button({ id, action, actionTarget, onClick, children, disabled }
     elements.set(id, {
       id,
       type: 'button',
-      actions: {
+      commands: {
         click() {},
       },
     });
@@ -41,6 +49,14 @@ export function Button({ id, action, actionTarget, onClick, children, disabled }
       elements.delete(id);
     };
   }, [id, elements]);
+
+  const disabled = useMemo<boolean>(() => {
+    if (typeof disabledProp === 'string') {
+      return Boolean(evaluate(disabledProp));
+    }
+
+    return Boolean(disabledProp);
+  }, [disabledProp, evaluate]);
 
   return (
     <button type='button' className={styles.button} onClick={handleClick} disabled={disabled}>

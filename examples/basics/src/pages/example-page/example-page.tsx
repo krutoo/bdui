@@ -1,5 +1,15 @@
 import type { ReactNode } from 'react';
-import { Action, Condition, Defer, Display, Each, Form, Query, State } from '@krutoo/bdui';
+import {
+  Command,
+  Condition,
+  Defer,
+  Display,
+  Each,
+  Form,
+  InfiniteQuery,
+  Query,
+  State,
+} from '@krutoo/bdui';
 import { Button } from '#components/button/mod.ts';
 import { Flex } from '#components/flex/mod.ts';
 import { Heading } from '#components/heading/mod.ts';
@@ -19,6 +29,9 @@ export function ExamplePage(): ReactNode {
     <PageLayout>
       <PageLayout.Main>
         <Widget>
+          <Heading level='2'>Using State element</Heading>
+          <Paragraph>Simple counter as example</Paragraph>
+
           {/* value is a JSON-number */}
           <State id='counter' init={[{ type: 'int', value: '0' }]} />
 
@@ -47,12 +60,12 @@ export function ExamplePage(): ReactNode {
           <Heading level='2'>Defer markup</Heading>
           <Paragraph>They fetch markup by http and render children until response done</Paragraph>
 
-          <Defer id='status_info' resource='/api/bdui/status' method='GET'>
+          <Defer id='status_info' resource='/api/bdui/status?delay=250' method='GET'>
             <Skeleton preset='paragraph' />
           </Defer>
 
           <Flex>
-            <Button action='open' actionTarget='status_modal'>
+            <Button command='open' commandFor='status_modal'>
               Change
             </Button>
           </Flex>
@@ -62,7 +75,7 @@ export function ExamplePage(): ReactNode {
           <Heading level='2'>Querying any JSON</Heading>
           <Paragraph>With display it by templating via expressions</Paragraph>
 
-          <Query id='users' resource='/api/users' />
+          <Query id='users' resource='/api/users?delay=500' />
 
           <Condition if='{{ statusOf("users") == "pending" }}'>
             <Text value='Loading...' />
@@ -79,7 +92,7 @@ export function ExamplePage(): ReactNode {
           <Heading level='2'>Just markup</Heading>
           <Paragraph>With atomic defers</Paragraph>
 
-          <Defer id='users_domain_slot' resource='/api/bdui/users' method='GET'>
+          <Defer id='users_domain_slot' resource='/api/bdui/users?delay=750' method='GET'>
             <Skeleton preset='text' />
           </Defer>
 
@@ -139,7 +152,7 @@ export function ExamplePage(): ReactNode {
                   target='dynamic_form'
                   from='{{ concat("[", $i, "]") }}'
                 />
-                <Button action='run' actionTarget='{{ concat("dynamic_form/remove_item:", $i) }}'>
+                <Button command='run' commandFor='{{ concat("dynamic_form/remove_item:", $i) }}'>
                   Remove
                 </Button>
               </Condition>
@@ -158,13 +171,53 @@ export function ExamplePage(): ReactNode {
                   },
                 ]}
               />
-              <Button action='run' actionTarget='dynamic_form/add_field'>
+              <Button command='run' commandFor='dynamic_form/add_field'>
                 Add field
               </Button>
             </Condition>
 
             <Button disabled>Submit</Button>
           </Flex>
+        </Widget>
+
+        <Widget>
+          <InfiniteQuery
+            id='feed'
+            resource='/api/posts?limit=10&delay=500'
+            defaultPage='{{ 1 }}'
+            params={[
+              {
+                in: 'query',
+                key: 'skip',
+                value: '{{ (dataOf("feed").currentPage - 1) * 10 }}',
+              },
+            ]}
+            nextPage='{{ dataOf("feed").currentPage + 1 }}'
+          />
+
+          <Condition if='{{ statusOf("feed") == "pending" && !dataOf("feed").pages.length }}'>
+            <Text value='Loading first page...' />
+          </Condition>
+
+          <Condition if='{{ statusOf("feed") == "failure" && !dataOf("feed").pages.length }}'>
+            <Text value='Failed to fetch posts' />
+          </Condition>
+
+          <Condition if='{{ lastOf(dataOf("feed").pages) }}'>
+            <Each of='{{ lastOf(dataOf("feed").pages).posts }}' as='$post'>
+              <Paragraph>
+                <Display of='{{ $post.title }}' />
+              </Paragraph>
+            </Each>
+
+            <Button
+              command='fetchNextPage'
+              commandFor='feed'
+              disabled='{{ statusOf("feed") == "pending" }}'
+            >
+              Next page
+            </Button>
+          </Condition>
         </Widget>
       </PageLayout.Main>
 
@@ -203,18 +256,18 @@ export function ExamplePage(): ReactNode {
         </Form>
 
         <Flex grow gap='8px'>
-          <Button action='submit' actionTarget='status_form'>
+          <Button command='submit' commandFor='status_form'>
             Submit
           </Button>
-          <Button action='close' actionTarget='status_modal'>
+          <Button command='close' commandFor='status_modal'>
             Cancel
           </Button>
         </Flex>
 
-        <Action.Sequence id='handle_submit_done'>
-          <Action type='flush' target='status_info' />
-          <Action type='close' target='status_modal' />
-        </Action.Sequence>
+        <Command.Sequence id='handle_submit_done'>
+          <Command type='flush' for='status_info' />
+          <Command type='close' for='status_modal' />
+        </Command.Sequence>
       </Modal>
     </PageLayout>
   );
