@@ -15,12 +15,12 @@ import type { ExpressionInterceptorComponent, ExpressionInterceptorProps } from 
 interface UnknownProps extends Record<string, unknown> {}
 
 interface State {
-  actual?: boolean;
+  expired: number;
   computed: null | UnknownProps;
 }
 
 const initialState: State = {
-  actual: false,
+  expired: 0,
   computed: null,
 };
 
@@ -56,32 +56,32 @@ export const ExpressionInterceptor: ExpressionInterceptorComponent = <
     });
 
     setState({
-      actual: true,
+      expired: 0,
       computed: result,
     });
-  }, [stableProps, evaluate, expressionKeys]);
+  }, [stableProps, expressionKeys, evaluate]);
+
+  useEffect(() => {
+    setState(prev => ({
+      ...prev,
+      expired: prev.expired + 1,
+    }));
+  }, [stableProps]);
 
   useEffect(() => {
     return events.anyStateChanged.subscribe(() => {
       setState(prev => ({
         ...prev,
-        actual: false,
+        expired: prev.expired + 1,
       }));
     });
-  }, [events, evaluateProps]);
+  }, [events]);
 
   useEffect(() => {
-    setState(prev => ({
-      ...prev,
-      actual: false,
-    }));
-  }, [stableProps]);
-
-  useEffect(() => {
-    if (!state.actual) {
+    if (state.expired > 0) {
       evaluateProps();
     }
-  }, [state.actual, evaluateProps]);
+  }, [state.expired, evaluateProps]);
 
   if (!state.computed) {
     return null;
