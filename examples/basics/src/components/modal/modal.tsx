@@ -26,6 +26,10 @@ export interface ModalFooterProps {
   children?: ReactNode;
 }
 
+export function focusElement(element: HTMLElement | null) {
+  element?.focus();
+}
+
 export function Modal({ id, children, defaultOpen }: ModalProps) {
   const defaultOpenRef = useRef(defaultOpen);
   const store = useMemo(
@@ -80,7 +84,9 @@ export function Modal({ id, children, defaultOpen }: ModalProps) {
 
   return (
     <div className={styles.backdrop} {...backdropClickBind}>
-      <div className={styles.modal}>{children}</div>
+      <div ref={focusElement} className={styles.modal} tabIndex={-1}>
+        {children}
+      </div>
     </div>
   );
 }

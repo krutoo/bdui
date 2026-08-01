@@ -21,3 +21,8 @@
   background: #777;
   color: #eee;
 }
+
+.button:focus-visible {
+  outline: 2px solid #1abc9c;
+  outline-offset: 2px;
+}

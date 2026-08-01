@@ -51,14 +51,18 @@ export function ExamplePage(): ReactNode {
           />
 
           <Flex gap='12px'>
-            <Button onClick='counter_dec'>-</Button>
-            <Button onClick='counter_inc'>+</Button>
+            <Button command='run' commandFor='counter_dec'>
+              -
+            </Button>
+            <Button command='run' commandFor='counter_inc'>
+              +
+            </Button>
           </Flex>
         </Widget>
 
         <Widget>
           <Heading level='2'>Defer markup</Heading>
-          <Paragraph>They fetch markup by http and render children until response done</Paragraph>
+          <Paragraph>Defer element fetches markup by HTTP</Paragraph>
 
           <Defer id='status_info' resource='/api/bdui/status?delay=250' method='GET'>
             <Skeleton preset='paragraph' />
@@ -72,7 +76,7 @@ export function ExamplePage(): ReactNode {
         </Widget>
 
         <Widget>
-          <Heading level='2'>Querying any JSON</Heading>
+          <Heading level='2'>Fetching any JSON</Heading>
           <Paragraph>With display it by templating via expressions</Paragraph>
 
           <Query id='users' resource='/api/users?delay=500' />
@@ -181,10 +185,16 @@ export function ExamplePage(): ReactNode {
         </Widget>
 
         <Widget>
+          <Heading level='2'>Infinite queries</Heading>
+          <Paragraph>Example of pagintated query</Paragraph>
+
+          <Heading level='3'>Posts</Heading>
+          <Paragraph>
+            <Display of='{{ statusOf("feed") }}' />
+          </Paragraph>
           <InfiniteQuery
             id='feed'
             resource='/api/posts?limit=10&delay=500'
-            defaultPage='{{ 1 }}'
             params={[
               {
                 in: 'query',
