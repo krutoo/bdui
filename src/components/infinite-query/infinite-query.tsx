@@ -103,10 +103,6 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
     fetch();
   });
 
-  const invalidate = useStableCallback(() => {
-    // @todo реализовать
-  });
-
   useEffect(() => {
     if (!id) {
       return;
@@ -118,7 +114,7 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
       store,
       commands: {
         fetchNextPage,
-        invalidate,
+        invalidate: fetch,
       },
     });
 
@@ -126,10 +122,9 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
 
     return () => {
       elements.delete(id);
-
       store.set(getDefaultState());
     };
-  }, [id, elements, store, fetch, invalidate, fetchNextPage, getDefaultState]);
+  }, [id, elements, store, fetch, fetchNextPage, getDefaultState]);
 
   return null;
 };

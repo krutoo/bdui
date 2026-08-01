@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo } from 'react';
 import type { Status } from '@krutoo/utils';
+import { useStableCallback } from '@krutoo/utils/react';
 import { createStore } from '@krutoo/utils/store';
 import type { CoreComponent } from '#types/core';
 import { BehaviorContext } from '../../context/behavior.ts';
@@ -27,25 +28,23 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
   const evaluateParam = useParamEval();
   const { http } = dependencies;
   const { client } = http;
-  const store = useMemo(() => createStore<QueryState>({ status: 'initial', data: null }), []);
+  const getDefaultState = useStableCallback((): QueryState => {
+    return {
+      status: 'initial',
+      data: null,
+    };
+  });
+  const store = useMemo(() => createStore<QueryState>(getDefaultState()), [getDefaultState]);
 
-  useEffect(() => {
-    if (!id || !resource) {
+  const fetch = useStableCallback(() => {
+    if (!resource) {
       return;
     }
 
-    elements.set(id, {
-      type: 'Query',
-      id,
-      store,
-      commands: {
-        invalidate() {
-          // @todo реализовать
-        },
-      },
+    store.set({
+      ...store.get(),
+      status: 'pending',
     });
-
-    store.set({ status: 'pending', data: store.get().data });
 
     const request = buildRequest(resource, {
       method,
@@ -62,14 +61,35 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
     client
       .request(request.url, request)
       .then(res => res.json())
-      .then(data => store.set({ status: 'success', data }))
-      .catch(() => store.set({ status: 'failure', data: null }));
+      .then(data => {
+        store.set({ status: 'success', data });
+      })
+      .catch(() => {
+        store.set({ status: 'failure', data: null });
+      });
+  });
+
+  useEffect(() => {
+    if (!id) {
+      return;
+    }
+
+    elements.set(id, {
+      type: 'Query',
+      id,
+      store,
+      commands: {
+        invalidate: fetch,
+      },
+    });
+
+    fetch();
 
     return () => {
-      store.set({ status: 'initial', data: null });
       elements.delete(id);
+      store.set(getDefaultState());
     };
-  }, [id, method, resource, params, store, elements, client, evaluateParam]);
+  }, [id, elements, store, fetch, getDefaultState]);
 
   return null;
 };
