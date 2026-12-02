@@ -10,7 +10,8 @@
       "#shared/is-object": ["./src/shared/is-object.ts"],
       "#shared/react": ["./src/shared/react.ts"],
       "#shared/queue": ["./src/shared/queue.ts"],
-      "#shared/expression": ["./src/shared/expression.ts"]
+      "#shared/expression": ["./src/shared/expression.ts"],
+      "#shared/fetch": ["./src/shared/fetch.ts"]
     }
   },
   "exclude": ["./dist/*", "./examples/*"]

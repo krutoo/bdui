@@ -1,12 +1,6 @@
 // types
 export type { Element, Primitive, ParamType, ParamDefinition } from '#types/dto';
-export type {
-  HttpClient,
-  HttpRequest,
-  HttpRequestInit,
-  HttpResponse,
-  RequestParamDefinition,
-} from '#types/http';
+export type { HttpClient, RequestParamDefinition } from '#types/http';
 export type {
   ElementRegistry,
   ElementRegistryItem,

@@ -14,15 +14,7 @@ export function createFetchHttpClient({
   fetch = globalThis.fetch,
 }: FetchHttpClientConfig = {}): HttpClient {
   return {
-    async request(input, init) {
-      const response = await fetch(input, init);
-
-      return {
-        ok: response.ok,
-        status: response.status,
-        json: () => response.clone().json(),
-      };
-    },
+    fetch: (input, init) => fetch(input, init),
   };
 }
 
@@ -32,12 +24,8 @@ export function createFetchHttpClient({
  */
 export function createStubHttpClient(): HttpClient {
   return {
-    async request() {
-      return {
-        ok: false,
-        status: 0,
-        json: () => Promise.reject(new Error('No body')),
-      };
+    async fetch() {
+      return new Response(null, { status: 0 });
     },
   };
 }

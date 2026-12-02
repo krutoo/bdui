@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import type { AnyFunction } from '@krutoo/utils';
 import type { Store, Subscribable } from '@krutoo/utils/store';
 import type { HttpClient, ResponseReplacersRetriever } from './http.ts';
 
@@ -18,9 +19,7 @@ export interface ElementRegistryItem<State = unknown> {
   type: string;
   id: string;
   store?: Store<State>;
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  commands: Record<string, ((...args: any[]) => any) | undefined>;
+  commands: Record<string, AnyFunction | undefined>;
 }
 
 export interface CoreEvents {

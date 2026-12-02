@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.0.0",
   "scripts": {
-    "preparing": "npm i --no-save ../../krutoo-bdui-0.0.0.tgz",
+    "preparing": "npm i --no-save --no-audit --no-fund ../../krutoo-bdui-0.0.0.tgz",
     "check": "tsc -p . --noEmit",
     "dev": "rspack dev"
   },

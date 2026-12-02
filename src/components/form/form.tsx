@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo } from 'react';
 import type { Status } from '@krutoo/utils';
 import { useLatestRef, useStableCallback } from '@krutoo/utils/react';
 import { type Store, createStore } from '@krutoo/utils/store';
+import { parseResponse } from '#shared/fetch';
 import type { CoreComponent } from '#types/core';
 import { BehaviorContext } from '../../context/behavior.ts';
 import { FormContext, type FormContextValue } from '../../context/form.ts';
@@ -12,7 +13,8 @@ import type { FormProps } from './types.ts';
 
 interface FormState {
   status: Status;
-  error: string | null;
+  data: unknown;
+  error: unknown;
 }
 
 interface FieldEntry {
@@ -33,7 +35,13 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
   const evaluateParam = useParamEval();
   const { http } = dependencies;
   const { client } = http;
-  const store = useMemo(() => createStore<FormState>({ status: 'initial', error: null }), []);
+  const store = useMemo(() => {
+    return createStore<FormState>({
+      status: 'initial',
+      data: null,
+      error: null,
+    });
+  }, []);
   const fields = useMemo(() => new Set<FieldEntry>(), []);
 
   const registerField = useStableCallback<FormContextValue['registerField']>(field => {
@@ -57,17 +65,13 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
     }
 
     try {
-      // @todo paramPath который имеет приоритет над name и в котором может быть `foo.bar[2].baz`
       const request = buildRequest(resource, {
         method,
         params: [
-          {
-            in: 'header',
-            key: 'content-type',
-            value: 'application/json',
-          },
           ...[...fields].map<RequestParamDefinition>(field => ({
-            in: 'body',
+            // IMPORTANT: according to HTML form logic
+            in: method?.toLowerCase() === 'get' ? 'query' : 'body',
+
             key: field.name,
             value: field.store.get().value,
           })),
@@ -76,11 +80,12 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
       });
 
       store.set({
+        ...store.get(),
         status: 'pending',
         error: null,
       });
 
-      const response = await client.request(resource, request);
+      const response = await client.fetch(request);
 
       if (!response.ok) {
         throw new Error(`Server respond with status ${response.status}`);
@@ -88,6 +93,7 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
 
       store.set({
         status: 'success',
+        data: await parseResponse(response),
         error: null,
       });
 
@@ -103,7 +109,8 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
 
       store.set({
         status: 'failure',
-        error: String(error),
+        data: null,
+        error,
       });
 
       if (onSubmitFail) {

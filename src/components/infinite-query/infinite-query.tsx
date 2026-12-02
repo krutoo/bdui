@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo } from 'react';
 import type { Status } from '@krutoo/utils';
 import { useStableCallback } from '@krutoo/utils/react';
 import { createStore } from '@krutoo/utils/store';
+import { parseResponse } from '#shared/fetch';
 import type { CoreComponent } from '#types/core';
 import { useParamEval } from '../../hooks/use-param-eval.ts';
 import { BehaviorContext, useEvaluate } from '../../mod.ts';
@@ -15,6 +16,7 @@ interface InfiniteQueryState {
     currentPage: number;
     pages: unknown[];
   };
+  error: unknown;
 }
 
 export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> = props => {
@@ -31,6 +33,7 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
         currentPage: defaultPage ? parseInt(`${evaluate(defaultPage)}`, 10) : 1,
         pages: [],
       },
+      error: null,
     };
   });
 
@@ -47,14 +50,7 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
 
     const request = buildRequest(resource, {
       method,
-      params: [
-        {
-          in: 'header',
-          key: 'content-type',
-          value: 'application/json',
-        },
-        ...(params?.map(evaluateParam) ?? []),
-      ],
+      params: params?.map(evaluateParam),
     });
 
     store.set({
@@ -63,8 +59,8 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
     });
 
     client
-      .request(request.url, request)
-      .then(res => res.json())
+      .fetch(request)
+      .then(res => parseResponse(res))
       .then(page => {
         const prevState = store.get();
 

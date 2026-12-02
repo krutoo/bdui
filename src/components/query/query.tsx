@@ -1,7 +1,8 @@
-import { useContext, useEffect, useMemo } from 'react';
+import { useContext, useEffect, useMemo, useRef } from 'react';
 import type { Status } from '@krutoo/utils';
 import { useStableCallback } from '@krutoo/utils/react';
 import { createStore } from '@krutoo/utils/store';
+import { parseResponse } from '#shared/fetch';
 import type { CoreComponent } from '#types/core';
 import { BehaviorContext } from '../../context/behavior.ts';
 import { useParamEval } from '../../hooks/use-param-eval.ts';
@@ -11,6 +12,7 @@ import type { QueryProps } from './types.ts';
 interface QueryState {
   status: Status;
   data: unknown;
+  error: unknown;
 }
 
 /**
@@ -28,45 +30,63 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
   const evaluateParam = useParamEval();
   const { http } = dependencies;
   const { client } = http;
-  const getDefaultState = useStableCallback((): QueryState => {
-    return {
+  const controllerRef = useRef<AbortController | null>(null);
+
+  const store = useMemo(() => {
+    return createStore<QueryState>({
       status: 'initial',
       data: null,
-    };
-  });
-  const store = useMemo(() => createStore<QueryState>(getDefaultState()), [getDefaultState]);
+      error: null,
+    });
+  }, []);
 
-  const fetch = useStableCallback(() => {
+  const execute = useStableCallback(async () => {
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+
     if (!resource) {
       return;
     }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    controllerRef.current = controller;
 
     store.set({
       ...store.get(),
       status: 'pending',
     });
 
-    const request = buildRequest(resource, {
-      method,
-      params: [
-        {
-          in: 'header',
-          key: 'content-type',
-          value: 'application/json',
-        },
-        ...(params?.map(evaluateParam) ?? []),
-      ],
-    });
-
-    client
-      .request(request.url, request)
-      .then(res => res.json())
-      .then(data => {
-        store.set({ status: 'success', data });
-      })
-      .catch(() => {
-        store.set({ status: 'failure', data: null });
+    try {
+      const request = buildRequest(resource, {
+        method,
+        params: params?.map(evaluateParam),
       });
+
+      const response = await client.fetch(request, { signal });
+      const data = await parseResponse(response);
+
+      if (signal.aborted) {
+        return;
+      }
+
+      store.set({
+        status: 'success',
+        data,
+        error: null,
+      });
+    } catch (error) {
+      if (signal.aborted) {
+        return;
+      }
+
+      store.set({
+        status: 'failure',
+        data: null,
+        error,
+      });
+    }
   });
 
   useEffect(() => {
@@ -79,17 +99,20 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
       id,
       store,
       commands: {
-        invalidate: fetch,
+        invalidate: execute,
       },
     });
 
-    fetch();
-
     return () => {
+      store.set({
+        status: 'initial',
+        data: null,
+        error: null,
+      });
       elements.delete(id);
-      store.set(getDefaultState());
+      controllerRef.current?.abort();
     };
-  }, [id, elements, store, fetch, getDefaultState]);
+  }, [id, elements, store, execute]);
 
   return null;
 };

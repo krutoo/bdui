@@ -1,6 +1,6 @@
 import { debounce } from '@krutoo/utils';
 import { Queue } from '#shared/queue';
-import type { HttpClient, HttpRequest, HttpResponse } from '#types/http';
+import type { HttpClient } from '#types/http';
 
 export interface TaskQueueConfig {
   chunkSize?: number;
@@ -11,8 +11,8 @@ export interface TaskQueueConfig {
 
 export interface Task {
   type: 'fetch';
-  request: HttpRequest;
-  callback: (payload: { response: HttpResponse }) => void | Promise<void>;
+  request: Request;
+  callback: (payload: { response: Response }) => void | Promise<void>;
 }
 
 /**
@@ -22,7 +22,7 @@ export interface Task {
  * @returns True if equal,  false otherwise.
  */
 function isEqualTasks(a: Task, b: Task): boolean {
-  // @todo проверять headers, body
+  // @todo проверять headers, body либо как-то иначе глядя на то кто и почему добавил таску в очередь (Defer)
   return (
     (a.request.method ?? 'GET') === (b.request.method ?? 'GET') && a.request.url === b.request.url
   );
@@ -79,21 +79,22 @@ export class TaskQueue extends Queue<Task> {
         });
       }
 
-      await Promise.all(
-        chunk.map(item =>
-          this.getHttpClient()
-            .request(item.request.url, {
-              method: item.request.method,
-              headers: {
-                'content-type': 'application/json',
-              },
-            })
-            .then(response => item.callback({ response }))
-            .catch(() => null),
-        ),
-      );
-
-      processing = false;
+      try {
+        await Promise.all(
+          chunk.map(item =>
+            this.getHttpClient()
+              .fetch(item.request)
+              .then(response => item.callback({ response }))
+              .catch(() => null),
+          ),
+        );
+      } catch (error) {
+        // @todo logger
+        // eslint-disable-next-line no-console
+        console.error(error);
+      } finally {
+        processing = false;
+      }
 
       if (!this.isEmpty()) {
         check();
