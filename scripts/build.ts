@@ -5,10 +5,10 @@ import { $ } from './utils.ts';
 await fs.rm('dist', { recursive: true, force: true });
 
 // compile
-await $('tsc -p tsconfig.build.json');
+await $('npx tsc -p tsconfig.build.json');
 
 // fix import paths
-await $('tsc-alias -p tsconfig.build.json');
+await $('npx tsc-alias -p tsconfig.build.json');
 
 // format
 await $('npx prettier "dist/**/*.{js,ts}" -w --log-level=error --ignore-path=./.nonexistent');

@@ -132,23 +132,35 @@ export function ExamplePage(): ReactNode {
             id='dynamic_form'
             init={[
               {
-                key: '[0]',
+                key: '[0].id',
                 value: 'foo',
               },
               {
-                key: '[1]',
+                key: '[0].value',
+                value: 'foo',
+              },
+              {
+                key: '[1].id',
                 value: 'bar',
               },
               {
-                key: '[2]',
+                key: '[1].value',
+                value: 'bar',
+              },
+              {
+                key: '[2].id',
+                value: 'baz',
+              },
+              {
+                key: '[2].value',
                 value: 'baz',
               },
             ]}
           />
 
-          <Each of='{{ stateOf("dynamic_form") }}' indexAs='$i'>
+          <Each of='{{ stateOf("dynamic_form") }}' indexAs='$i' keyBy='{{ $item.id }}'>
             <Flex grow gap='10px'>
-              <Input placeholder='{{ $item }}' />
+              <Input placeholder='{{ $item.value }}' />
 
               <Condition if='{{ stateOf("dynamic_form").length > 1 }}'>
                 <State.Removal
@@ -170,7 +182,11 @@ export function ExamplePage(): ReactNode {
                 target='dynamic_form'
                 value={[
                   {
-                    key: '{{ concat("[", stateOf("dynamic_form").length, "]") }}',
+                    key: '{{ concat("[", stateOf("dynamic_form").length, "]", ".id") }}',
+                    value: '{{concat("new_field", random())}}',
+                  },
+                  {
+                    key: '{{ concat("[", stateOf("dynamic_form").length, "]", ".value") }}',
                     value: 'New field',
                   },
                 ]}
@@ -189,9 +205,7 @@ export function ExamplePage(): ReactNode {
           <Paragraph>Example of pagintated query</Paragraph>
 
           <Heading level='3'>Posts</Heading>
-          <Paragraph>
-            <Display of='{{ statusOf("feed") }}' />
-          </Paragraph>
+
           <InfiniteQuery
             id='feed'
             resource='/api/posts?limit=10&delay=500'

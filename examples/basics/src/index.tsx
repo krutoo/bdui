@@ -1,6 +1,12 @@
 import { type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BehaviorProvider, CoreComponents, type Element, type Primitive } from '@krutoo/bdui';
+import {
+  BehaviorProvider,
+  CoreComponents,
+  type Element,
+  ExpressionContext,
+  type Primitive,
+} from '@krutoo/bdui';
 import { Accordion } from '#components/accordion/mod.ts';
 import { App } from '#components/app/mod.ts';
 import { Button } from '#components/button/mod.ts';
@@ -71,6 +77,8 @@ createRoot(document.querySelector('#root')!).render(
       },
     }}
   >
-    <App />
+    <ExpressionContext value={{ extraContext: { random: () => Math.random() } }}>
+      <App />
+    </ExpressionContext>
   </BehaviorProvider>,
 );
