@@ -15,6 +15,7 @@ export const Each: CoreComponent<'Each', EachProps> = ({
   of: expression,
   as: itemVarname = '$item',
   indexAs: indexVarname = '$index',
+  keyBy = '$index',
   children,
 }) => {
   const { events } = useContext(BehaviorContext);
@@ -60,7 +61,10 @@ export const Each: CoreComponent<'Each', EachProps> = ({
   }, [events, expression, evaluate]);
 
   return items?.map((item, index) => (
-    <ExpressionContext key={index} value={{ extraContext: item }}>
+    <ExpressionContext
+      key={keyBy ? (evaluate(keyBy, { extraContext: item }) as string) : index}
+      value={{ extraContext: item }}
+    >
       {children}
     </ExpressionContext>
   ));
