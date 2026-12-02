@@ -3,6 +3,10 @@ import { evaluate } from '#shared/expression';
 import { BehaviorContext } from '../context/behavior.ts';
 import { ExpressionContext } from '../context/expression.ts';
 
+export interface UseEvaluateReturn {
+  (expression: string, options?: { extraContext: Record<string, unknown> }): unknown;
+}
+
 /**
  * Checks that value is in expression notation like `{{...}}`.
  * @param value Value.
@@ -16,13 +20,13 @@ export function isExpressionNotation(value: unknown): value is string {
  * Returns evaluate function.
  * @returns Evaluate function.
  */
-export function useEvaluate(): (expression: string) => unknown {
+export function useEvaluate(): UseEvaluateReturn {
   const { elements } = useContext(BehaviorContext);
   const { extraContext } = useContext(ExpressionContext);
 
   // IMPORTANT: cannot use useStableCallback here because function must change when extraContext change
-  return useCallback(
-    (expression: string): unknown => {
+  return useCallback<UseEvaluateReturn>(
+    (expression, options): unknown => {
       const cleanExpression = expression.replace(/^{{(.+)}}$/, '$1');
 
       const getState = <S = unknown>(targetId: string): S | undefined => {
@@ -60,10 +64,18 @@ export function useEvaluate(): (expression: string) => unknown {
       const result = evaluate(cleanExpression, {
         context: {
           has(identifier) {
-            return identifier in builtinContext || (!!extraContext && identifier in extraContext);
+            return (
+              identifier in builtinContext ||
+              (!!extraContext && identifier in extraContext) ||
+              (!!options?.extraContext && identifier in options.extraContext)
+            );
           },
           get(identifier) {
-            return builtinContext[identifier] ?? extraContext?.[identifier];
+            return (
+              builtinContext[identifier] ??
+              extraContext?.[identifier] ??
+              options?.extraContext?.[identifier]
+            );
           },
         },
       });
