@@ -12,6 +12,7 @@ export type {
 // contexts
 export { BehaviorContext, type BehaviorContextValue } from './context/behavior.ts';
 export { FormContext, type FormContextValue } from './context/form.ts';
+export { ExpressionContext, type ExpressionContextValue } from './context/expression.ts';
 
 // control components
 export {
