@@ -10,18 +10,34 @@ export interface EvaluateOptions {
 }
 
 /**
- * Utility function to create evaluation context from object.
+ * Utility function to create evaluation context from given source objects.
  * Every property of object will be available as variable in evaluated string.
- * @param object Object.
+ * @param sources Objects to search property by variable name.
  * @returns Context.
  */
-export function createContextFromObject(object: Record<string, unknown>): EvaluationContext {
+export function createContextFromObjects(
+  ...sources: Array<Record<string, unknown> | undefined | null>
+): EvaluationContext {
   return {
     has(identifier) {
-      return identifier in object;
+      for (let i = 0; i < sources.length; i++) {
+        const source = sources[i];
+
+        if (source && identifier in source) {
+          return true;
+        }
+      }
+
+      return false;
     },
     get(identifier) {
-      return object[identifier];
+      for (let i = 0; i < sources.length; i++) {
+        const source = sources[i]!;
+
+        if (source && identifier in source) {
+          return source[identifier];
+        }
+      }
     },
   };
 }
@@ -37,20 +53,24 @@ export function createContextFromObject(object: Record<string, unknown>): Evalua
  * - js property access syntax (dots and brackets).
  *
  * @param expression Expression string.
- * @param context Context object including all available variables/functions.
+ * @param options Options.
+ * @param options.context Context object including all available variables/functions.
  * @returns Evaluation result.
  *
  * @example
  * ```js
  * const result = evaluate('user.role || stubRole()', {
- *   user: { role: null },
- *   stubRole: () => 'guest',
+ *   context: {
+ *     user: { role: null },
+ *     stubRole: () => 'guest',
+ *   }
  * });
  *
  * console.log(result); // 'guest'
  * ```
  */
-export function evaluate(expression: string, { context }: EvaluateOptions = {}): unknown {
+export function evaluate(expression: string, options?: EvaluateOptions): unknown {
+  const context = options?.context;
   const tokens = tokenize(expression);
   let index = 0;
 

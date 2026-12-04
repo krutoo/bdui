@@ -2,7 +2,7 @@ import { type ComponentType, type Key, type ReactNode, createElement } from 'rea
 import type { Element, Primitive } from '#types/dto';
 import { isExpressionNotation } from '../../hooks/use-evaluate.ts';
 import type { CoreComponent } from '../../types/core.ts';
-import { ExpressionInterceptor } from '../expression-interceptor/expression-interceptor.tsx';
+import { ExpressionInterceptor } from '../expression-interceptor/mod.ts';
 
 /**
  * Creates valid `ReactNode` from given element.

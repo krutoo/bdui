@@ -1,11 +1,9 @@
-import type { ComponentProps, ComponentType, ReactNode } from 'react';
+import type { ComponentType } from 'react';
 
-export interface ExpressionInterceptorProps<T extends ComponentType<object>> {
-  component: T;
-  props: ComponentProps<T>;
-}
+/** @internal */
+export interface UnknownProps extends Record<string, unknown> {}
 
-export interface ExpressionInterceptorComponent {
-  <T extends ComponentType<object>>(props: ExpressionInterceptorProps<T>): ReactNode;
-  displayName: string;
+export interface ExpressionInterceptorProps {
+  component: ComponentType;
+  props: object;
 }

@@ -1,28 +1,8 @@
-import {
-  type ComponentType,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { type FC, createElement, useContext, useMemo, useSyncExternalStore } from 'react';
+import { useShallowMemo } from '@krutoo/utils/react';
 import { BehaviorContext } from '../../context/behavior.ts';
 import { isExpressionNotation, useEvaluate } from '../../hooks/use-evaluate.ts';
-import { useShallowEqual } from '../../hooks/use-shallow-equal.ts';
-import type { ExpressionInterceptorComponent, ExpressionInterceptorProps } from './types.ts';
-
-interface UnknownProps extends Record<string, unknown> {}
-
-interface State {
-  expired: number;
-  computed: null | UnknownProps;
-}
-
-const initialState: State = {
-  expired: 0,
-  computed: null,
-};
+import type { ExpressionInterceptorProps, UnknownProps } from './types.ts';
 
 /**
  * Automatically replaces all expressions in props to its evaluation results.
@@ -30,65 +10,69 @@ const initialState: State = {
  * @returns `ReactNode`.
  * @internal
  */
-export const ExpressionInterceptor: ExpressionInterceptorComponent = <
-  T extends ComponentType<object>,
->({
+export const ExpressionInterceptor: FC<ExpressionInterceptorProps> = ({
   component: Component,
-  props: rawProps,
-}: ExpressionInterceptorProps<T>): ReactNode => {
+  props,
+}) => {
   const { events } = useContext(BehaviorContext);
   const evaluate = useEvaluate();
+  const stableProps = useShallowMemo(props);
 
-  const stableProps = useShallowEqual(rawProps);
-  const [state, setState] = useState<State>(initialState);
-
-  const expressionKeys = useMemo(() => {
-    return Object.keys(stableProps).filter(key =>
-      isExpressionNotation((stableProps as UnknownProps)[key]),
-    );
-  }, [stableProps]);
-
-  const evaluateProps = useCallback(() => {
-    const result: Record<string, unknown> = {};
-
-    expressionKeys.forEach(propKey => {
-      result[propKey] = evaluate((stableProps as UnknownProps)[propKey] as string);
+  const { subscribe, getSnapshot } = useMemo(() => {
+    const expressions = Object.entries(stableProps).filter((entry): entry is [string, string] => {
+      return isExpressionNotation(entry[1]);
     });
 
-    setState({
-      expired: 0,
-      computed: result,
-    });
-  }, [stableProps, expressionKeys, evaluate]);
+    const resolveProps = (): UnknownProps => {
+      const resolved: UnknownProps = { ...stableProps };
 
-  useEffect(() => {
-    setState(prev => ({
-      ...prev,
-      expired: prev.expired + 1,
-    }));
-  }, [stableProps]);
+      for (const [key, expr] of expressions) {
+        try {
+          resolved[key] = evaluate(expr);
+        } catch {
+          // referenced element may not have registered yet
+          resolved[key] = undefined;
+        }
+      }
 
-  useEffect(() => {
-    return events.anyStateChanged.subscribe(() => {
-      setState(prev => ({
-        ...prev,
-        expired: prev.expired + 1,
-      }));
-    });
-  }, [events]);
+      return resolved;
+    };
 
-  useEffect(() => {
-    if (state.expired > 0) {
-      evaluateProps();
-    }
-  }, [state.expired, evaluateProps]);
+    let snapshot: UnknownProps = resolveProps();
 
-  if (!state.computed) {
-    return null;
-  }
+    return {
+      getSnapshot(): UnknownProps {
+        return snapshot;
+      },
+      subscribe(callback: VoidFunction): VoidFunction {
+        const sync = () => {
+          const next = resolveProps();
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return <Component {...stableProps} {...(state.computed as any)} />;
+          for (const [key] of expressions) {
+            if (!Object.is(next[key], snapshot[key])) {
+              snapshot = next;
+
+              callback();
+
+              return;
+            }
+          }
+        };
+
+        const unsubscribeRegistry = events.registryChanged.subscribe(sync);
+        const unsubscribeState = events.anyStateChanged.subscribe(sync);
+
+        return () => {
+          unsubscribeRegistry();
+          unsubscribeState();
+        };
+      },
+    };
+  }, [stableProps, evaluate, events]);
+
+  const resultProps = useSyncExternalStore(subscribe, getSnapshot);
+
+  return createElement(Component, resultProps);
 };
 
 ExpressionInterceptor.displayName = 'ExpressionInterceptor';
