@@ -45,12 +45,12 @@ export function createContextFromObjects(
 /**
  * Evaluates expression.
  *
- * Supported features:
+ * Supported syntax:
  * - logical operators: &&, ||, !, ();
  * - math operators: ==, !=, >, <, >=, <=;
  * - js compatible variable names;
  * - js function call syntax;
- * - js property access syntax (dots and brackets).
+ * - js property access with dots, brackets, and optional chaining (?.).
  *
  * @param expression Expression string.
  * @param options Options.
@@ -78,38 +78,46 @@ export function evaluate(expression: string, options?: EvaluateOptions): unknown
   const consume = () => tokens[index++];
 
   // 1. Логическое ИЛИ (||)
-  const parseOr = (): unknown => {
-    let result = parseAnd();
+  const parseOr = (shouldEvaluate: boolean): unknown => {
+    let result = parseAnd(shouldEvaluate);
 
     while (peek() === '||') {
       consume();
 
-      result = result || parseAnd();
+      const right = parseAnd(shouldEvaluate && !result);
+
+      result = result || right;
     }
 
     return result;
   };
 
   // 2. Логическое И (&&)
-  const parseAnd = (): unknown => {
-    let result = parseComparison();
+  const parseAnd = (shouldEvaluate: boolean): unknown => {
+    let result = parseComparison(shouldEvaluate);
 
     while (peek() === '&&') {
       consume();
 
-      result = result && parseComparison();
+      const right = parseComparison(shouldEvaluate && Boolean(result));
+
+      result = result && right;
     }
 
     return result;
   };
 
   // 3. Сравнение (==, !=, >, <, >=, <=)
-  const parseComparison = (): unknown => {
-    let result = parseSum();
+  const parseComparison = (shouldEvaluate: boolean): unknown => {
+    let result = parseSum(shouldEvaluate);
 
     while (COMPARISON_OPERATORS.includes(peek()!)) {
       const op = consume();
-      const right = parseSum();
+      const right = parseSum(shouldEvaluate);
+
+      if (!shouldEvaluate) {
+        continue;
+      }
 
       if (op === '==') {
         result = result === right;
@@ -130,12 +138,16 @@ export function evaluate(expression: string, options?: EvaluateOptions): unknown
   };
 
   // 4. Математика: Сложение и Вычитание (+, -)
-  const parseSum = (): unknown => {
-    let result = parseProduct();
+  const parseSum = (shouldEvaluate: boolean): unknown => {
+    let result = parseProduct(shouldEvaluate);
 
     while (peek() === '+' || peek() === '-') {
       const op = consume();
-      const right = parseProduct();
+      const right = parseProduct(shouldEvaluate);
+
+      if (!shouldEvaluate) {
+        continue;
+      }
 
       if (op === '+') {
         result = (result as number) + (right as number);
@@ -149,12 +161,16 @@ export function evaluate(expression: string, options?: EvaluateOptions): unknown
   };
 
   // 5. Математика: Умножение и Деление (*, /)
-  const parseProduct = (): unknown => {
-    let result = parsePrimary();
+  const parseProduct = (shouldEvaluate: boolean): unknown => {
+    let result = parsePrimary(shouldEvaluate);
 
     while (peek() === '*' || peek() === '/') {
       const op = consume();
-      const right = parsePrimary();
+      const right = parsePrimary(shouldEvaluate);
+
+      if (!shouldEvaluate) {
+        continue;
+      }
 
       if (op === '*') {
         result = (result as number) * (right as number);
@@ -168,123 +184,153 @@ export function evaluate(expression: string, options?: EvaluateOptions): unknown
   };
 
   // Вспомогательная функция для парсинга аргументов корневой функции
-  const parseArguments = (): unknown[] => {
+  const parseArguments = (shouldEvaluate: boolean): unknown[] => {
     consume(); // Пропускаем '('
 
     const args = [];
 
     if (peek() !== ')') {
-      args.push(parseOr());
+      args.push(parseOr(shouldEvaluate));
 
       while (peek() === ',') {
         consume(); // Пропускаем ','
-        args.push(parseOr());
+        args.push(parseOr(shouldEvaluate));
       }
     }
 
-    consume(); // Пропускаем ')'
+    if (consume() !== ')') {
+      throw new Error('Expected closing parenthesis ")"');
+    }
 
     return args;
   };
 
-  // 6. Базовые элементы
-  const parsePrimary = (): unknown => {
-    const token = peek();
+  // 6. Унарный оператор и цепочка доступа к свойствам.
+  const parsePrimary = (shouldEvaluate: boolean): unknown => {
+    if (peek() === '!') {
+      consume();
+      const operand = parsePrimary(shouldEvaluate);
+
+      return shouldEvaluate ? !operand : undefined;
+    }
+
+    let result = parseAtom(shouldEvaluate);
+    let readProperty = shouldEvaluate;
+
+    while (peek() === '.' || peek() === '[' || peek() === '?.') {
+      const accessor = consume();
+
+      if (accessor === '?.' && (result === null || result === undefined)) {
+        readProperty = false;
+        result = undefined;
+      }
+
+      let key: unknown;
+
+      if (accessor === '[' || (accessor === '?.' && peek() === '[')) {
+        if (accessor === '?.') {
+          consume();
+        }
+
+        key = parseOr(readProperty);
+
+        if (consume() !== ']') {
+          throw new Error('Expected closing bracket "]"');
+        }
+      } else {
+        const property = consume();
+
+        if (!property || !/^[a-zA-Z_]\w*$/.test(property)) {
+          throw new Error(`Invalid property name: "${property}"`);
+        }
+
+        key = property;
+      }
+
+      if (!readProperty) {
+        continue;
+      }
+
+      if (typeof key !== 'string' && typeof key !== 'number') {
+        throw new Error('Property key must be a string or a number');
+      }
+
+      if (result === null || result === undefined) {
+        throw new Error(`Cannot read property "${key}" of null/undefined`);
+      }
+
+      result = (result as Record<string | number, unknown>)[key];
+    }
+
+    return result;
+  };
+
+  // 7. Литералы, переменные, вызовы функций и выражения в скобках.
+  const parseAtom = (shouldEvaluate: boolean): unknown => {
+    const token = consume();
 
     if (!token) {
       throw new Error('Unexpected end of expression');
     }
 
-    if (token === '!') {
-      consume();
-
-      return !parsePrimary();
-    }
-
     if (token === '(') {
-      consume();
+      const result = parseOr(shouldEvaluate);
 
-      const result = parseOr();
-
-      consume();
+      if (consume() !== ')') {
+        throw new Error('Expected closing parenthesis ")"');
+      }
 
       return result;
     }
 
     if (token.startsWith('"') && token.endsWith('"')) {
-      consume();
-
       return token.slice(1, -1);
     }
 
     if (/^\d+(?:\.\d+)?$/.test(token)) {
-      consume();
-
       return Number(token);
     }
 
-    if (token === 'true') {
-      consume();
-
-      return true;
-    }
-    if (token === 'false') {
-      consume();
-
-      return false;
+    if (token === 'null') {
+      return null;
     }
 
-    // Обработка идентификаторов (Функции и свойства объектов)
+    if (token === 'true' || token === 'false') {
+      return token === 'true';
+    }
+
     if (/^[a-zA-Z_$]\w*$/.test(token)) {
-      consume(); // Забираем имя корневого элемента
-
-      let currentResult;
-
-      // Ситуация А: Это вызов корневой функции (следом идет скобка)
       if (peek() === '(') {
-        const args = parseArguments();
+        const args = parseArguments(shouldEvaluate);
+
+        if (!shouldEvaluate) {
+          return undefined;
+        }
+
         const fn = context?.get(token);
 
         if (typeof fn !== 'function') {
           throw new Error(`Function "${token}" is not defined`);
         }
 
-        currentResult = fn(...args);
+        return fn(...args);
       }
 
-      // Ситуация Б: Это обычная переменная или объект
-      else {
-        if (!context?.has(token)) {
-          throw new Error(`Variable "${token}" is not defined`);
-        }
-
-        currentResult = context.get(token);
+      if (!shouldEvaluate) {
+        return undefined;
       }
 
-      // После получения стартового значения (из функции или переменной)
-      // мы можем читать его свойства через точку, если они есть
-      while (peek() === '.') {
-        consume(); // Пропускаем '.'
-        const property = consume()!; // Забираем имя свойства
-
-        if (!/^[a-zA-Z_]\w*$/.test(property)) {
-          throw new Error(`Invalid property name: "${property}"`);
-        }
-
-        if (currentResult === null || currentResult === undefined) {
-          throw new Error(`Cannot read property "${property}" of null/undefined`);
-        }
-
-        currentResult = currentResult[property];
+      if (!context?.has(token)) {
+        throw new Error(`Variable "${token}" is not defined`);
       }
 
-      return currentResult;
+      return context.get(token);
     }
 
     throw new Error(`Unexpected token: ${token}`);
   };
 
-  return parseOr();
+  return parseOr(true);
 }
 
 /**
@@ -294,7 +340,7 @@ export function evaluate(expression: string, options?: EvaluateOptions): unknown
  */
 function tokenize(expression: string): string[] {
   const regex =
-    /"[^"\\]*(\\.[^"\\]*)*"|\d+(?:\.\d+)?|&&|\|\||==|!=|>=|<=|[!(),><+\-*/.]|[a-zA-Z_$]\w*/g;
+    /"[^"\\]*(\\.[^"\\]*)*"|\d+(?:\.\d+)?|&&|\|\||==|!=|>=|<=|\?\.|[!(),><+\-*/.[\]]|[a-zA-Z_$]\w*/g;
 
   return expression.match(regex) || [];
 }
