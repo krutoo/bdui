@@ -109,6 +109,8 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
       },
     });
 
+    execute();
+
     return () => {
       store.set({
         status: 'initial',

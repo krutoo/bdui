@@ -44,7 +44,7 @@ export function useEvaluate(): UseEvaluateReturn {
       },
 
       statusOf: (targetId: string) => {
-        return String(getState<{ status: unknown }>(targetId)?.status);
+        return getState<{ status: unknown }>(targetId)?.status;
       },
 
       // std:
