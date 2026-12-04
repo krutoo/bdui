@@ -1,7 +1,9 @@
 import { useContext, useEffect } from 'react';
+import { useStableCallback } from '@krutoo/utils/react';
 import { unset } from '#shared/unset';
 import type { CoreComponent } from '#types/core';
 import { BehaviorContext } from '../../context/behavior.ts';
+import { CommandSequenceContext } from '../../context/command.ts';
 import type { StateRemovalProps } from './types.ts';
 
 /**
@@ -15,8 +17,23 @@ export const StateRemoval: CoreComponent<'State.Removal', StateRemovalProps> = (
   from,
 }) => {
   const { elements } = useContext(BehaviorContext);
+  const { registerCommand } = useContext(CommandSequenceContext);
 
-  // @todo также зарегистрироваться для Command.Sequence?
+  const run = useStableCallback(() => {
+    if (!target || !from) {
+      return;
+    }
+
+    const element = elements.get(target);
+
+    if (!element?.store) {
+      return;
+    }
+
+    // @todo вынести structuredClone в зависимости
+    element.store.set(unset(structuredClone(element.store.get()), from));
+  });
+
   useEffect(() => {
     if (!id) {
       return;
@@ -26,27 +43,18 @@ export const StateRemoval: CoreComponent<'State.Removal', StateRemovalProps> = (
       id,
       type: 'State.Removal',
       commands: {
-        run() {
-          if (!target || !from) {
-            return;
-          }
-
-          const element = elements.get(target);
-
-          if (!element?.store) {
-            return;
-          }
-
-          // @todo вынести structuredClone в зависимости
-          element.store.set(unset(structuredClone(element.store.get()), from));
-        },
+        run,
       },
     });
 
     return () => {
       elements.delete(id);
     };
-  }, [id, target, from, elements]);
+  }, [id, target, from, elements, run]);
+
+  useEffect(() => {
+    return registerCommand({ run });
+  }, [registerCommand, run]);
 
   return null;
 };

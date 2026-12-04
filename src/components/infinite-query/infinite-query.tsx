@@ -3,6 +3,7 @@ import type { Status } from '@krutoo/utils';
 import { useStableCallback } from '@krutoo/utils/react';
 import { createStore } from '@krutoo/utils/store';
 import { parseResponse } from '#shared/fetch';
+import type { AbortableContext } from '#types/abort';
 import type { CoreComponent } from '#types/core';
 import { useParamEval } from '../../hooks/use-param-eval.ts';
 import { BehaviorContext, useEvaluate } from '../../mod.ts';
@@ -30,6 +31,7 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
     return {
       status: 'initial',
       data: {
+        // @todo change defaultPage logic, here always must be 0
         currentPage: defaultPage ? parseInt(`${evaluate(defaultPage)}`, 10) : 1,
         pages: [],
       },
@@ -43,42 +45,55 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
     [],
   );
 
-  const fetch = useStableCallback(() => {
+  const fetch = useStableCallback(async (ctx?: AbortableContext) => {
     if (!resource) {
       return;
     }
 
-    const request = buildRequest(resource, {
-      method,
-      params: params?.map(evaluateParam),
-    });
+    // @todo combine with inner signal
+    const signal = ctx?.signal;
 
     store.set({
       ...store.get(),
       status: 'pending',
     });
 
-    client
-      .fetch(request)
-      .then(res => parseResponse(res))
-      .then(page => {
-        const prevState = store.get();
-
-        store.set({
-          ...prevState,
-          status: 'success',
-          data: {
-            ...prevState.data,
-            pages: [...store.get().data.pages, page],
-          },
-        });
-      })
-      .catch(() => {
-        store.set({
-          ...store.get(),
-          status: 'failure',
-        });
+    try {
+      const request = buildRequest(resource, {
+        method,
+        params: params?.map(evaluateParam),
       });
+
+      const response = await client.fetch(request);
+      const page = await parseResponse(response);
+      const prevState = store.get();
+
+      if (signal?.aborted) {
+        return;
+      }
+
+      store.set({
+        ...prevState,
+        status: 'success',
+        data: {
+          ...prevState.data,
+          pages: [...store.get().data.pages, page],
+        },
+        error: null,
+      });
+    } catch (error) {
+      if (signal?.aborted) {
+        return;
+      }
+
+      const prevState = store.get();
+
+      store.set({
+        ...prevState,
+        status: 'failure',
+        error,
+      });
+    }
   });
 
   const fetchNextPage = useStableCallback(() => {
@@ -111,6 +126,7 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
       commands: {
         fetchNextPage,
         invalidate: fetch,
+        // @todo reset command
       },
     });
 

@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "paths": {
+      "#types/abort": ["./src/types/abort.ts"],
       "#types/dto": ["./src/types/dto.ts"],
       "#types/http": ["./src/types/http.ts"],
       "#types/core": ["./src/types/core.ts"],

@@ -1,6 +1,8 @@
 import { useContext, useEffect } from 'react';
+import { useStableCallback } from '@krutoo/utils/react';
 import type { CoreComponent } from '#types/core';
 import { BehaviorContext } from '../../context/behavior.ts';
+import { CommandSequenceContext } from '../../context/command.ts';
 import { useParamEval } from '../../hooks/use-param-eval.ts';
 import { fill } from '../../utils/param.ts';
 import type { StateInsertionProps } from './types.ts';
@@ -16,9 +18,24 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
   value,
 }) => {
   const { elements } = useContext(BehaviorContext);
+  const { registerCommand } = useContext(CommandSequenceContext);
   const evaluateParam = useParamEval();
 
-  // @todo также зарегистрироваться для Command.Sequence?
+  const run = useStableCallback(() => {
+    if (!target || !value) {
+      return;
+    }
+
+    const element = elements.get(target);
+
+    if (element?.type !== 'State' || !element?.store) {
+      return;
+    }
+
+    // @todo вынести structuredClone в зависимости
+    element.store.set(fill(structuredClone(element.store.get()), value.map(evaluateParam)));
+  });
+
   useEffect(() => {
     if (!id) {
       return;
@@ -28,27 +45,18 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
       id,
       type: 'State.Insertion',
       commands: {
-        run() {
-          if (!target || !value) {
-            return;
-          }
-
-          const element = elements.get(target);
-
-          if (element?.type !== 'State' || !element?.store) {
-            return;
-          }
-
-          // @todo вынести structuredClone в зависимости
-          element.store.set(fill(structuredClone(element.store.get()), value.map(evaluateParam)));
-        },
+        run,
       },
     });
 
     return () => {
       elements.delete(id);
     };
-  }, [id, target, value, elements, evaluateParam]);
+  }, [id, target, value, elements, run]);
+
+  useEffect(() => {
+    return registerCommand({ run });
+  }, [registerCommand, run]);
 
   return null;
 };

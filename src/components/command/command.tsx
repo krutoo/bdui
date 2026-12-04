@@ -1,4 +1,6 @@
 import { useContext, useEffect } from 'react';
+import { useStableCallback } from '@krutoo/utils/react';
+import type { AbortableContext } from '#types/abort';
 import { BehaviorContext } from '../../context/behavior.ts';
 import { CommandSequenceContext } from '../../context/command.ts';
 import { CommandSequence } from './sequence.tsx';
@@ -29,8 +31,22 @@ export const Command: CommandComponent = ({ id, type, for: target }) => {
   const { elements } = useContext(BehaviorContext);
   const { registerCommand } = useContext(CommandSequenceContext);
 
+  const run = useStableCallback(async (ctx: AbortableContext) => {
+    if (!target || !type) {
+      return;
+    }
+
+    const element = elements.get(target);
+
+    if (type === 'run') {
+      await element?.commands?.run?.(ctx);
+    } else {
+      await element?.commands?.[type]?.();
+    }
+  });
+
   useEffect(() => {
-    if (!id || !target || !type) {
+    if (!id) {
       return;
     }
 
@@ -38,22 +54,14 @@ export const Command: CommandComponent = ({ id, type, for: target }) => {
       type: 'Command',
       id,
       commands: {
-        run() {
-          const item = elements.get(target);
-
-          item?.commands?.[type]?.();
-        },
+        run,
       },
     });
-  }, [id, type, target, elements]);
+  }, [id, elements, run]);
 
   useEffect(() => {
-    if (!type || !target) {
-      return;
-    }
-
-    return registerCommand({ type, target });
-  }, [type, target, registerCommand]);
+    return registerCommand({ run });
+  }, [registerCommand, run]);
 
   return null;
 };

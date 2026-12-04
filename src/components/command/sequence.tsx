@@ -1,13 +1,12 @@
 import { useContext, useEffect, useMemo } from 'react';
 import type { CoreComponent } from '#types/core';
 import { BehaviorContext } from '../../context/behavior.ts';
-import { CommandSequenceContext, type CommandSequenceContextValue } from '../../context/command.ts';
+import {
+  type CommandRegistrationPayload,
+  CommandSequenceContext,
+  type CommandSequenceContextValue,
+} from '../../context/command.ts';
 import type { CommandSequenceProps } from './types.ts';
-
-interface CommandInfo {
-  type: string;
-  target: string;
-}
 
 /**
  * Declares a chain of commands. Renders nothing.
@@ -20,33 +19,64 @@ export const CommandSequence: CoreComponent<'Command.Sequence', CommandSequenceP
   children,
 }) => {
   const { elements } = useContext(BehaviorContext);
-  const commands = useMemo(() => new Set<CommandInfo>(), []);
+  const commands = useMemo(() => new Set<CommandRegistrationPayload>(), []);
+  const runs = useMemo(() => new Map<string, { controller: AbortController }>(), []);
 
   useEffect(() => {
     if (!id) {
       return;
     }
 
+    let counter = 0;
+
+    const run = async () => {
+      const runId = `run#${counter++}`;
+      const controller = new AbortController();
+      const { signal } = controller;
+
+      runs.set(runId, { controller });
+
+      try {
+        for (const item of commands) {
+          if (signal.aborted) {
+            break;
+          }
+
+          await item.run({ signal });
+        }
+      } catch (error) {
+        if (!signal.aborted || error !== signal.reason) {
+          throw error;
+        }
+      } finally {
+        runs.delete(runId);
+      }
+    };
+
+    const restart = () => {
+      runs.forEach(item => item.controller.abort());
+      runs.clear();
+      run();
+    };
+
     elements.set(id, {
       type: 'Command.Sequence',
       id,
       commands: {
-        async run() {
-          for (const item of commands) {
-            await elements.get(item.target)?.commands[item.type]?.();
-          }
-        },
+        run,
+        restart,
       },
     });
 
     return () => {
+      runs.forEach(item => item.controller.abort());
       elements.delete(id);
     };
-  }, [id, commands, elements]);
+  }, [id, commands, runs, elements]);
 
   const context = useMemo<CommandSequenceContextValue>(() => {
     return {
-      registerCommand(command: CommandInfo) {
+      registerCommand(command) {
         commands.add(command);
 
         return () => {

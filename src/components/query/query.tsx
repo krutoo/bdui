@@ -3,6 +3,7 @@ import type { Status } from '@krutoo/utils';
 import { useStableCallback } from '@krutoo/utils/react';
 import { createStore } from '@krutoo/utils/store';
 import { parseResponse } from '#shared/fetch';
+import type { AbortableContext } from '#types/abort';
 import type { CoreComponent } from '#types/core';
 import { BehaviorContext } from '../../context/behavior.ts';
 import { useParamEval } from '../../hooks/use-param-eval.ts';
@@ -40,7 +41,7 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
     });
   }, []);
 
-  const execute = useStableCallback(async () => {
+  const execute = useStableCallback(async (ctx?: AbortableContext) => {
     controllerRef.current?.abort();
     controllerRef.current = null;
 
@@ -49,7 +50,9 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
     }
 
     const controller = new AbortController();
-    const { signal } = controller;
+    const signal = ctx?.signal
+      ? AbortSignal.any([controller.signal, ctx.signal])
+      : controller.signal;
 
     controllerRef.current = controller;
 
@@ -81,9 +84,11 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
         return;
       }
 
+      const prevState = store.get();
+
       store.set({
+        ...prevState,
         status: 'failure',
-        data: null,
         error,
       });
     }
@@ -100,6 +105,7 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
       store,
       commands: {
         invalidate: execute,
+        // @todo reset command
       },
     });
 
