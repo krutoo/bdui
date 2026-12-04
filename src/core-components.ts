@@ -8,6 +8,7 @@ import { Form } from './components/form/mod.ts';
 import { InfiniteQuery } from './components/infinite-query/mod.ts';
 import { Query } from './components/query/mod.ts';
 import { State } from './components/state/mod.ts';
+import { Wait } from './components/wait/mod.ts';
 
 export interface CoreComponentsMap {
   [key: string]: ComponentType<Record<string, unknown>> | undefined;
@@ -27,4 +28,5 @@ export const CoreComponents: CoreComponentsMap = {
   [State.Insertion.displayName]: State.Insertion,
   [State.Removal.displayName]: State.Removal,
   [InfiniteQuery.displayName]: InfiniteQuery,
+  [Wait.displayName]: Wait,
 };

@@ -35,6 +35,7 @@ export { Form, type FormProps } from './components/form/mod.ts';
 export { Query, type QueryProps } from './components/query/mod.ts';
 export { State, type StateProps } from './components/state/mod.ts';
 export { InfiniteQuery, type InfiniteQueryProps } from './components/infinite-query/mod.ts';
+export { Wait, type WaitProps } from './components/wait/mod.ts';
 
 // hooks
 export { useEvaluate } from './hooks/use-evaluate.ts';
