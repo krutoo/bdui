@@ -4,15 +4,21 @@ import { createStore } from '@krutoo/utils/store';
 import { BehaviorContext } from '../context/behavior.ts';
 import { FormContext } from '../context/form.ts';
 
-export interface UseFieldOptions {
+export interface DOMCompatibleInputEvent {
+  target: {
+    value: string;
+  };
+}
+
+export interface UseFormFieldOptions {
   id?: string;
   name?: string;
   defaultValue?: string;
 }
 
-export interface UseFieldReturn {
+export interface UseFormFieldReturn {
   value: string;
-  handleChange: (event: { target: { value: string } }) => void;
+  handleChange: (event: DOMCompatibleInputEvent) => void;
 }
 
 /**
@@ -20,7 +26,7 @@ export interface UseFieldReturn {
  * @param options Field options.
  * @returns Interface to declare basic form field.
  */
-export function useFormField({ id, name, defaultValue }: UseFieldOptions): UseFieldReturn {
+export function useFormField({ id, name, defaultValue }: UseFormFieldOptions): UseFormFieldReturn {
   const { elements } = useContext(BehaviorContext);
   const { registerField } = useContext(FormContext);
 
@@ -32,7 +38,7 @@ export function useFormField({ id, name, defaultValue }: UseFieldOptions): UseFi
 
   const state = useSyncExternalStore(store.subscribe, store.get, store.get);
 
-  const handleChange = useStableCallback((event: { target: { value: string } }): void => {
+  const handleChange = useStableCallback((event: DOMCompatibleInputEvent): void => {
     store.set({ value: event.target.value });
   });
 

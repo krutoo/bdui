@@ -39,7 +39,11 @@ export { Wait, type WaitProps } from './components/wait/mod.ts';
 
 // hooks
 export { useEvaluate } from './hooks/use-evaluate.ts';
-export { useFormField } from './hooks/use-form-field.ts';
+export {
+  useFormField,
+  type UseFormFieldReturn,
+  type UseFormFieldOptions,
+} from './hooks/use-form-field.ts';
 
 // utils
 export { renderToJSON } from './utils/render-to-json.ts';
