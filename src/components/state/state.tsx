@@ -31,7 +31,9 @@ export const State: StateComponent = ({ id, init: initialParams }) => {
       type: 'State',
       id,
       store,
-      commands: {},
+      commands: {
+        // @todo reset
+      },
     });
 
     return () => {

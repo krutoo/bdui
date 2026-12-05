@@ -45,9 +45,6 @@ export const Each: CoreComponent<'Each', EachProps> = ({
 
         if (Array.isArray(next)) {
           setCollection(prev => (isShallowEqual(prev, next) ? prev : next));
-        } else {
-          // eslint-disable-next-line no-console
-          console.warn('[Each] non-iterable value received from expression:', next);
         }
       } catch (error) {
         // eslint-disable-next-line no-console
