@@ -70,7 +70,7 @@ export const ExpressionInterceptor: FC<ExpressionInterceptorProps> = ({
     };
   }, [stableProps, evaluate, events]);
 
-  const resultProps = useSyncExternalStore(subscribe, getSnapshot);
+  const resultProps = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   return createElement(Component, resultProps);
 };
