@@ -10,7 +10,10 @@ export interface ReplacementDefinition {
 }
 
 export interface ResponseReplacersRetriever {
-  (response: Response): ReplacementDefinition[] | Promise<ReplacementDefinition[]>;
+  (
+    response: Response,
+    context: { request: Request },
+  ): ReplacementDefinition[] | Promise<ReplacementDefinition[]>;
 }
 
 export interface RequestParamDefinition extends ParamDefinition {

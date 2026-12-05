@@ -45,19 +45,14 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
         tree: options?.flush ? null : store.get().tree,
       });
 
+      const request = buildRequest(resource, {
+        method,
+        params: params?.map(evaluateParam),
+      });
+
       tasks.enqueue({
         type: 'fetch',
-        request: buildRequest(resource, {
-          method,
-          params: [
-            {
-              in: 'header',
-              key: 'content-type',
-              value: 'application/json',
-            },
-            ...(params?.map(evaluateParam) ?? []),
-          ],
-        }),
+        request,
         async callback({ response }) {
           if (!response.ok) {
             store.set({
@@ -67,7 +62,7 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
             return;
           }
 
-          const replacers = await retrieveReplacers(response);
+          const replacers = await retrieveReplacers(response, { request });
 
           for (const { elementId, tree } of replacers) {
             elements.get(elementId)?.commands?.fill?.(tree);
