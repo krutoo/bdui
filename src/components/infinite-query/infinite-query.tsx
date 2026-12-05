@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo } from 'react';
+import { useContext, useEffect, useMemo, useRef } from 'react';
 import type { Status } from '@krutoo/utils';
 import { useStableCallback } from '@krutoo/utils/react';
 import { createStore } from '@krutoo/utils/store';
@@ -20,98 +20,140 @@ interface InfiniteQueryState {
   error: unknown;
 }
 
+/** @inheritdoc */
+function getDefaultState(): InfiniteQueryState {
+  return {
+    status: 'initial',
+    data: {
+      currentPage: 0,
+      pages: [],
+    },
+    error: null,
+  };
+}
+
 export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> = props => {
-  const { id, resource, method, params, defaultPage, nextPage: nextPageProp } = props;
+  const { id, resource, method, params, hasNextPage } = props;
   const { elements, dependencies } = useContext(BehaviorContext);
   const { http } = dependencies;
   const { client } = http;
   const evaluate = useEvaluate();
   const evaluateParam = useParamEval();
-  const getDefaultState = useStableCallback((): InfiniteQueryState => {
-    return {
-      status: 'initial',
-      data: {
-        // @todo change defaultPage logic, here always must be 0
-        currentPage: defaultPage ? parseInt(`${evaluate(defaultPage)}`, 10) : 1,
-        pages: [],
-      },
-      error: null,
-    };
+
+  const controllerRef = useRef<AbortController | null>(null);
+  const store = useMemo(() => createStore<InfiniteQueryState>(getDefaultState()), []);
+
+  const reset = useStableCallback(() => {
+    controllerRef.current?.abort();
+    store.set(getDefaultState());
   });
 
-  const store = useMemo(
-    () => createStore<InfiniteQueryState>(getDefaultState()),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+  const execute = useStableCallback(
+    async (ctx: Partial<AbortableContext> & { nextPage: number }) => {
+      controllerRef.current?.abort();
+      controllerRef.current = null;
+
+      if (!resource) {
+        return;
+      }
+
+      const controller = new AbortController();
+      const signal = ctx.signal
+        ? AbortSignal.any([controller.signal, ctx.signal])
+        : controller.signal;
+
+      controllerRef.current = controller;
+
+      store.set({
+        ...store.get(),
+        status: 'pending',
+      });
+
+      try {
+        const request = buildRequest(resource, {
+          method,
+          params: params?.map(evaluateParam),
+        });
+
+        const response = await client.fetch(request);
+        const page = await parseResponse(response);
+
+        if (signal?.aborted) {
+          return;
+        }
+
+        store.set({
+          status: 'success',
+          data: {
+            currentPage: ctx.nextPage,
+            pages: [...store.get().data.pages, page],
+          },
+          error: null,
+        });
+      } catch (error) {
+        if (signal?.aborted) {
+          return;
+        }
+
+        const prevState = store.get();
+
+        store.set({
+          ...prevState,
+          status: 'failure',
+          error,
+        });
+      }
+    },
   );
 
-  const fetch = useStableCallback(async (ctx?: AbortableContext) => {
-    if (!resource) {
+  const invalidate = useStableCallback(() => {
+    reset();
+    execute({ nextPage: 0 });
+  });
+
+  const goNextPage = useStableCallback(() => {
+    const state = store.get();
+    const { currentPage, pages } = state.data;
+
+    if (state.status === 'pending') {
       return;
     }
 
-    // @todo combine with inner signal
-    const signal = ctx?.signal;
+    const nextPage = currentPage + 1;
 
-    store.set({
-      ...store.get(),
-      status: 'pending',
-    });
-
-    try {
-      const request = buildRequest(resource, {
-        method,
-        params: params?.map(evaluateParam),
-      });
-
-      const response = await client.fetch(request);
-      const page = await parseResponse(response);
-      const prevState = store.get();
-
-      if (signal?.aborted) {
-        return;
-      }
-
+    if (nextPage < pages.length) {
       store.set({
-        ...prevState,
-        status: 'success',
+        ...state,
         data: {
-          ...prevState.data,
-          pages: [...store.get().data.pages, page],
+          ...state.data,
+          currentPage: nextPage,
         },
-        error: null,
       });
-    } catch (error) {
-      if (signal?.aborted) {
-        return;
-      }
-
-      const prevState = store.get();
-
-      store.set({
-        ...prevState,
-        status: 'failure',
-        error,
-      });
+      return;
     }
+
+    if (hasNextPage !== undefined && !evaluate(hasNextPage)) {
+      return;
+    }
+
+    execute({ nextPage });
   });
 
-  const fetchNextPage = useStableCallback(() => {
-    const nextPage = nextPageProp
-      ? parseInt(`${evaluate(nextPageProp)}`, 10)
-      : store.get().data.currentPage;
+  const goPrevPage = useStableCallback(() => {
+    const state = store.get();
+    const { currentPage } = state.data;
 
-    const prevState = store.get();
+    if (state.status === 'pending' || currentPage <= 0) {
+      return;
+    }
 
     store.set({
-      ...prevState,
+      ...state,
       data: {
-        ...prevState.data,
-        currentPage: nextPage,
+        ...state.data,
+        currentPage: currentPage - 1,
       },
     });
-
-    fetch();
   });
 
   useEffect(() => {
@@ -124,19 +166,20 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
       id,
       store,
       commands: {
-        fetchNextPage,
-        invalidate: fetch,
-        // @todo reset command
+        invalidate,
+        reset,
+        goNextPage,
+        goPrevPage,
       },
     });
 
-    fetch();
+    invalidate();
 
     return () => {
       elements.delete(id);
-      store.set(getDefaultState());
+      reset();
     };
-  }, [id, elements, store, fetch, fetchNextPage, getDefaultState]);
+  }, [id, elements, store, reset, execute, invalidate, goNextPage, goPrevPage]);
 
   return null;
 };

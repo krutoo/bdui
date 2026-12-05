@@ -5,6 +5,5 @@ export interface InfiniteQueryProps {
   method?: string;
   resource?: string;
   params?: RequestParamDefinition[];
-  defaultPage?: string;
-  nextPage?: string;
+  hasNextPage?: string;
 }

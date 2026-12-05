@@ -33,6 +33,7 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
     }
 
     // @todo вынести structuredClone в зависимости
+    // @todo UPD вынести в зависимости механизм немутабельного обновления aka `patch(obj, (draft) => { draft.foo = 123 })` (как в immer)
     element.store.set(fill(structuredClone(element.store.get()), value.map(evaluateParam)));
   });
 

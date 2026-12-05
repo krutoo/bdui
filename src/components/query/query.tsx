@@ -10,10 +10,20 @@ import { useParamEval } from '../../hooks/use-param-eval.ts';
 import { buildRequest } from '../../utils/build-request.ts';
 import type { QueryProps } from './types.ts';
 
+/** @internal */
 interface QueryState {
   status: Status;
   data: unknown;
   error: unknown;
+}
+
+/** @inheritdoc */
+function getDefaultState(): QueryState {
+  return {
+    status: 'initial',
+    data: null,
+    error: null,
+  };
 }
 
 /**
@@ -28,20 +38,19 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
   params,
 }: QueryProps) => {
   const { elements, dependencies } = useContext(BehaviorContext);
-  const evaluateParam = useParamEval();
   const { http } = dependencies;
   const { client } = http;
+  const evaluateParam = useParamEval();
+
   const controllerRef = useRef<AbortController | null>(null);
+  const store = useMemo(() => createStore<QueryState>(getDefaultState()), []);
 
-  const store = useMemo(() => {
-    return createStore<QueryState>({
-      status: 'initial',
-      data: null,
-      error: null,
-    });
-  }, []);
+  const reset = useStableCallback(() => {
+    controllerRef.current?.abort();
+    store.set(getDefaultState());
+  });
 
-  const execute = useStableCallback(async (ctx?: AbortableContext) => {
+  const execute = useStableCallback(async (ctx?: Partial<AbortableContext>) => {
     controllerRef.current?.abort();
     controllerRef.current = null;
 
@@ -105,7 +114,7 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
       store,
       commands: {
         invalidate: execute,
-        // @todo reset command
+        reset,
       },
     });
 
@@ -120,7 +129,7 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
       elements.delete(id);
       controllerRef.current?.abort();
     };
-  }, [id, elements, store, execute]);
+  }, [id, elements, store, execute, reset]);
 
   return null;
 };

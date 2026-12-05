@@ -213,10 +213,9 @@ export function ExamplePage(): ReactNode {
               {
                 in: 'query',
                 key: 'skip',
-                value: '{{ (dataOf("feed").currentPage - 1) * 10 }}',
+                value: '{{ dataOf("feed").pages.length * 10 }}',
               },
             ]}
-            nextPage='{{ dataOf("feed").currentPage + 1 }}'
           />
 
           <Condition if='{{ statusOf("feed") == "pending" && !dataOf("feed").pages.length }}'>
@@ -235,7 +234,7 @@ export function ExamplePage(): ReactNode {
             </Each>
 
             <Button
-              command='fetchNextPage'
+              command='goNextPage'
               commandFor='feed'
               disabled='{{ statusOf("feed") == "pending" }}'
             >
