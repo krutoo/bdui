@@ -24,19 +24,33 @@ export function useEvaluate(): UseEvaluateReturn {
   const { elements } = useContext(BehaviorContext);
   const { extraContext } = useContext(ExpressionContext);
 
+  // @todo не создавать в каждом хука а поднять на уровень провайдера
   const builtinContext = useMemo<Record<string, unknown>>(() => {
     const getState = <S = unknown>(targetId: string): S | undefined => {
       return elements.get(targetId)?.store?.get() as S | undefined;
     };
 
     return {
+      // collections:
+      firstOf(value: string | unknown[]) {
+        return value?.[0];
+      },
+
+      lastOf(value: string | unknown[]) {
+        return value?.[value.length - 1];
+      },
+
+      concat: (...rest: unknown[]) => {
+        return rest.join('');
+      },
+
       // state:
       stateOf: (targetId: string) => {
         return getState(targetId);
       },
 
       valueOf: (targetId: string) => {
-        return String(getState<{ value: string }>(targetId)?.value ?? '');
+        return getState<{ value?: string }>(targetId)?.value;
       },
 
       dataOf: (targetId: string) => {
@@ -44,16 +58,20 @@ export function useEvaluate(): UseEvaluateReturn {
       },
 
       statusOf: (targetId: string) => {
-        return getState<{ status: unknown }>(targetId)?.status;
+        return getState<{ status?: unknown }>(targetId)?.status;
       },
 
-      // std:
-      concat: (...rest: unknown[]): string => {
-        return rest.join('');
+      // status:
+      isPending: (targetId: string) => {
+        return getState<{ status?: unknown }>(targetId)?.status === 'pending';
       },
 
-      lastOf(value: string | unknown[]): unknown {
-        return value[value.length - 1];
+      isSuccessful: (targetId: string) => {
+        return getState<{ status?: unknown }>(targetId)?.status === 'success';
+      },
+
+      isFailed: (targetId: string) => {
+        return getState<{ status?: unknown }>(targetId)?.status === 'failure';
       },
     };
   }, [elements]);
