@@ -224,10 +224,10 @@ Here is what features supported in expressions:
 
 - Logical operators: `&&`, `||`, `!`, `(...)`;
 - Math operators: `==`, `!=`, `>`, `<`, `>=`, `<=`;
-- Literals for boolean, numbers and strings;
+- Literals for null, boolean, numbers and strings;
 - JS compatible variable names;
 - JS function call syntax (like `hello()` and `foobar(123, "string")`);
-- JS property access syntax (dots and brackets like `user.settings[1]`).
+- JS property access syntax (dots, brackets and optional chaining like `user.settings?.[1]`).
 
 Also there is some builtin functions:
 
@@ -256,7 +256,7 @@ Supported `Defer` commands:
 
 ### `Form`
 
-`Form` works almost like html forms but sends values from fields as JSON:
+`Form` works almost like HTML forms:
 
 ```tsx
 import { Form } from '@krutoo/bdui';
