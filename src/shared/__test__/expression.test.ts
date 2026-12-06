@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, mock, test } from 'node:test';
-import { createContextFromObjects, evaluate } from '../expression.ts';
+import { ScopeStack, evaluate } from '../expression.ts';
 
 type EvaluateCase = [expression: string, expected: unknown];
 
@@ -36,9 +36,9 @@ describe('evaluate', () => {
     for (const [expression, expected] of skipRightCases) {
       test(`skips the right operand in "${expression}"`, () => {
         const right = mock.fn();
-        const context = createContextFromObjects({ right });
+        const context = ScopeStack.fromObjects({ right });
 
-        assert.equal(expected, evaluate(expression, { context }));
+        assert.equal(expected, evaluate(expression, { scope: context }));
         assert.equal(0, right.mock.callCount());
       });
     }
@@ -74,7 +74,7 @@ describe('evaluate', () => {
 
   describe('context', () => {
     test('reads nested properties from a variable', () => {
-      const context = createContextFromObjects({
+      const context = ScopeStack.fromObjects({
         user: {
           profile: {
             name: 'Jessie',
@@ -82,14 +82,14 @@ describe('evaluate', () => {
         },
       });
 
-      assert.equal('Jessie', evaluate('user.profile.name', { context }));
+      assert.equal('Jessie', evaluate('user.profile.name', { scope: context }));
     });
 
     test('evaluates function arguments and reads a property of the result', () => {
       const lookup = mock.fn(() => ({ found: true }));
-      const context = createContextFromObjects({ lookup });
+      const context = ScopeStack.fromObjects({ lookup });
 
-      assert.equal(true, evaluate('lookup("segments", 1 + 2).found', { context }));
+      assert.equal(true, evaluate('lookup("segments", 1 + 2).found', { scope: context }));
       assert.deepEqual(['segments', 3], lookup.mock.calls[0]?.arguments);
     });
 
@@ -129,7 +129,7 @@ describe('evaluate', () => {
       assert.deepEqual(
         [1, 2, 3],
         evaluate(expr, {
-          context: createContextFromObjects(ctx),
+          scope: ScopeStack.fromObjects(ctx),
         }),
       );
     });
@@ -140,20 +140,20 @@ describe('evaluate', () => {
   });
 
   test('returns null for the cursor before the first page is loaded', () => {
-    const context = createContextFromObjects({
+    const context = ScopeStack.fromObjects({
       dataOf: () => ({ pages: [], currentPage: 0 }),
     });
 
     assert.equal(
       null,
       evaluate('dataOf("list_query").pages[dataOf("list_query").currentPage]?.nextCursor || null', {
-        context,
+        scope: context,
       }),
     );
   });
 
   describe('optional chaining', () => {
-    const context = createContextFromObjects({
+    const context = ScopeStack.fromObjects({
       page: { items: [{ slug: 'segment' }], count: 0 },
       empty: undefined,
       missing: null,
@@ -172,7 +172,7 @@ describe('evaluate', () => {
 
     for (const [expression, expected] of cases) {
       test(`evaluates "${expression}"`, () => {
-        assert.equal(expected, evaluate(expression, { context }));
+        assert.equal(expected, evaluate(expression, { scope: context }));
       });
     }
 
@@ -185,9 +185,9 @@ describe('evaluate', () => {
     for (const expression of skipComputedExprs) {
       test(`skips computed key in "${expression}"`, () => {
         const key = mock.fn();
-        const ctx = createContextFromObjects({ missing: null, key });
+        const ctx = ScopeStack.fromObjects({ missing: null, key });
 
-        assert.equal(undefined, evaluate(expression, { context: ctx }));
+        assert.equal(undefined, evaluate(expression, { scope: ctx }));
         assert.equal(0, key.mock.callCount());
       });
     }
@@ -200,20 +200,23 @@ describe('evaluate', () => {
 
     for (const expression of throwExprs) {
       test(`throws on ordinary access in "${expression}"`, () => {
-        assert.throws(() => evaluate(expression, { context }), 'Cannot read property "length"');
+        assert.throws(
+          () => evaluate(expression, { scope: context }),
+          'Cannot read property "length"',
+        );
       });
     }
 
     test('checks the syntax of a skipped key', () => {
       assert.throws(
-        () => evaluate('missing?.[key()', { context }),
+        () => evaluate('missing?.[key()', { scope: context }),
         new Error('Expected closing bracket "]"'),
       );
     });
   });
 
   describe('bracket access', () => {
-    const context = createContextFromObjects({
+    const context = ScopeStack.fromObjects({
       pages: [{ items: [10, 20, 30] }],
       key: 'items',
       offsets: [1],
@@ -229,7 +232,7 @@ describe('evaluate', () => {
 
     for (const [expression, expected] of cases) {
       test(`evaluates "${expression}"`, () => {
-        assert.equal(expected, evaluate(expression, { context }));
+        assert.equal(expected, evaluate(expression, { scope: context }));
       });
     }
 
@@ -242,7 +245,7 @@ describe('evaluate', () => {
 
     for (const [expression, error] of throwCases) {
       test(`rejects "${expression}"`, () => {
-        assert.throws(() => evaluate(expression, { context }), error);
+        assert.throws(() => evaluate(expression, { scope: context }), error);
       });
     }
   });

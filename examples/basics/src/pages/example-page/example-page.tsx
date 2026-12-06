@@ -14,7 +14,7 @@ import { Button } from '#components/button/mod.ts';
 import { Flex } from '#components/flex/mod.ts';
 import { Heading } from '#components/heading/mod.ts';
 import { Input } from '#components/input/mod.ts';
-import { PageLayout } from '#components/layout/mod.ts';
+import { Layout } from '#components/layout/mod.ts';
 import { Modal } from '#components/modal/mod.ts';
 import { Option } from '#components/option/mod.ts';
 import { Paragraph } from '#components/paragraph/paragraph.tsx';
@@ -26,8 +26,8 @@ import { Widget } from '#components/widget/mod.ts';
 
 export function ExamplePage(): ReactNode {
   return (
-    <PageLayout>
-      <PageLayout.Main>
+    <Layout>
+      <Layout.Main>
         <Widget>
           <Heading level='2'>Using State element</Heading>
           <Paragraph>Simple counter as example</Paragraph>
@@ -242,9 +242,9 @@ export function ExamplePage(): ReactNode {
             </Button>
           </Condition>
         </Widget>
-      </PageLayout.Main>
+      </Layout.Main>
 
-      <PageLayout.Aside>
+      <Layout.Aside>
         <Widget>
           <Heading level='3'>Example page</Heading>
           <Paragraph>
@@ -255,7 +255,7 @@ export function ExamplePage(): ReactNode {
             <Text value='See network activity in devtools - all UI is controlled by server' />
           </Paragraph>
         </Widget>
-      </PageLayout.Aside>
+      </Layout.Aside>
 
       <Modal id='status_modal'>
         <Heading level='2'>Status update</Heading>
@@ -292,6 +292,6 @@ export function ExamplePage(): ReactNode {
           <Command type='close' for='status_modal' />
         </Command.Sequence>
       </Modal>
-    </PageLayout>
+    </Layout>
   );
 }

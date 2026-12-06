@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
+import type { EvaluateScope } from '#shared/expression';
 import type { HttpClient, ResponseReplacersRetriever } from '#types/http';
 
 export interface BehaviorProviderProps {
@@ -27,5 +28,16 @@ export interface BehaviorProviderProps {
      * Replacement defines `Defer` block and content that should be used instead it.
      */
     retrieveReplacers?: ResponseReplacersRetriever;
+  };
+
+  /**
+   * Expression related options.
+   */
+  expressions?: {
+    /**
+     * Additional scope for expression evaluation.
+     * Will extend builtins.
+     */
+    scope?: EvaluateScope;
   };
 }

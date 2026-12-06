@@ -1,12 +1,17 @@
 import { type Context, createContext } from 'react';
+import type { EvaluateScope } from '#shared/expression';
 
 export interface ExpressionContextValue {
-  extraContext: null | Record<string, unknown>;
+  scope: EvaluateScope;
 }
 
 export const ExpressionContext: Context<ExpressionContextValue> =
   createContext<ExpressionContextValue>({
-    extraContext: null,
+    scope: {
+      resolve(identifier, notFound) {
+        return notFound;
+      },
+    },
   });
 
 ExpressionContext.displayName = 'ExpressionContext';

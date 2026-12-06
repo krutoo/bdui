@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { isShallowEqual } from '@krutoo/utils';
+import { ScopeStack } from '#shared/expression';
 import type { CoreComponent } from '#types/core';
 import { BehaviorContext } from '../../context/behavior.ts';
 import { ExpressionContext } from '../../context/expression.ts';
@@ -15,24 +16,26 @@ export const Each: CoreComponent<'Each', EachProps> = ({
   of: expression,
   as: itemVarname = '$item',
   indexAs: indexVarname = '$index',
-  keyBy = '$index',
+  keyBy = indexVarname,
   children,
 }) => {
   const { events } = useContext(BehaviorContext);
-  const { extraContext } = useContext(ExpressionContext);
+  const { scope } = useContext(ExpressionContext);
   const evaluate = useEvaluate();
 
   const [collection, setCollection] = useState<unknown[] | null>(null);
 
-  const items = useMemo<Record<string, unknown>[] | undefined>(
-    () =>
-      collection?.map((item, index) => ({
-        ...extraContext,
-        [indexVarname]: index,
-        [itemVarname]: item,
-      })),
-    [collection, extraContext, indexVarname, itemVarname],
-  );
+  const items = useMemo(() => {
+    return collection?.map((item, index) => ({
+      scope: ScopeStack.combine(
+        ScopeStack.fromObjects({
+          [indexVarname]: index,
+          [itemVarname]: item,
+        }),
+        scope,
+      ),
+    }));
+  }, [collection, scope, indexVarname, itemVarname]);
 
   useEffect(() => {
     if (!expression) {
@@ -57,14 +60,15 @@ export const Each: CoreComponent<'Each', EachProps> = ({
     return events.anyStateChanged.subscribe(sync);
   }, [events, expression, evaluate]);
 
-  return items?.map((item, index) => (
-    <ExpressionContext
-      key={keyBy ? (evaluate(keyBy, { extraContext: item }) as string) : index}
-      value={{ extraContext: item }}
-    >
-      {children}
-    </ExpressionContext>
-  ));
+  return items?.map((context, index) => {
+    const key = keyBy ? (evaluate(keyBy, context) as string) : index;
+
+    return (
+      <ExpressionContext key={key} value={context}>
+        {children}
+      </ExpressionContext>
+    );
+  });
 };
 
 Each.displayName = 'Each';

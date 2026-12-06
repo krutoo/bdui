@@ -17,7 +17,7 @@ export function Layout({ children }: LayoutProps): ReactNode {
   return <div className={styles.layout}>{children}</div>;
 }
 
-Layout.displayName = 'PageLayout';
+Layout.displayName = 'Layout';
 Layout.Main = LayoutMain;
 Layout.Aside = LayoutAside;
 
@@ -25,10 +25,10 @@ export function LayoutMain({ children }: LayoutMainProps): ReactNode {
   return <div className={styles.main}>{children}</div>;
 }
 
-LayoutMain.displayName = 'PageLayout.MainColumn';
+LayoutMain.displayName = 'Layout.MainColumn';
 
 export function LayoutAside({ children }: LayoutAsideProps): ReactNode {
   return <div className={styles.aside}>{children}</div>;
 }
 
-LayoutAside.displayName = 'PageLayout.AsideColumn';
+LayoutAside.displayName = 'Layout.AsideColumn';

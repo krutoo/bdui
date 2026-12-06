@@ -1,45 +1,70 @@
 const COMPARISON_OPERATORS = ['==', '!=', '>', '<', '>=', '<='];
 
-export interface EvaluationContext {
-  has: (identifier: string) => boolean;
-  get: (identifier: string) => unknown;
+export interface EvaluateScope {
+  /**
+   * Resolves identifier in the scope.
+   * @param identifier Identifier.
+   * @param notFound Value to return when identifier is not found.
+   * @returns Found value or exactly `notFound`.
+   */
+  resolve(identifier: string, notFound: unknown): unknown;
 }
 
 export interface EvaluateOptions {
-  context?: EvaluationContext;
+  scope?: EvaluateScope;
 }
 
-/**
- * Utility function to create evaluation context from given source objects.
- * Every property of object will be available as variable in evaluated string.
- * @param sources Objects to search property by variable name.
- * @returns Context.
- */
-export function createContextFromObjects(
-  ...sources: Array<Record<string, unknown> | undefined | null>
-): EvaluationContext {
-  return {
-    has(identifier) {
-      for (let i = 0; i < sources.length; i++) {
-        const source = sources[i];
+type ScopeStackSource =
+  | {
+      type: 'object';
+      object: Record<string, unknown>;
+    }
+  | {
+      type: 'scope';
+      scope: EvaluateScope;
+    };
 
-        if (source && identifier in source) {
-          return true;
+const NOT_FOUND: unique symbol = Symbol('not-found');
+
+export class ScopeStack implements EvaluateScope {
+  static combine(...scopes: EvaluateScope[]): ScopeStack {
+    return new ScopeStack(scopes.map(scope => ({ type: 'scope', scope })));
+  }
+
+  static fromObjects(...objects: Record<string, unknown>[]): ScopeStack {
+    return new ScopeStack(objects.map(object => ({ type: 'object', object })));
+  }
+
+  protected sources: ScopeStackSource[];
+
+  protected constructor(sources: ScopeStackSource[]) {
+    this.sources = sources;
+  }
+
+  resolve(identifier: string, notFound: unknown): unknown {
+    for (let i = 0; i < this.sources.length; i++) {
+      const source = this.sources[i]!;
+
+      switch (source.type) {
+        case 'scope': {
+          const resolved = source.scope.resolve(identifier, notFound);
+
+          if (resolved !== notFound) {
+            return resolved;
+          }
+          break;
+        }
+        case 'object': {
+          if (Object.hasOwn(source.object, identifier)) {
+            return source.object[identifier];
+          }
+          break;
         }
       }
+    }
 
-      return false;
-    },
-    get(identifier) {
-      for (let i = 0; i < sources.length; i++) {
-        const source = sources[i]!;
-
-        if (source && identifier in source) {
-          return source[identifier];
-        }
-      }
-    },
-  };
+    return notFound;
+  }
 }
 
 /**
@@ -54,23 +79,23 @@ export function createContextFromObjects(
  *
  * @param expression Expression string.
  * @param options Options.
- * @param options.context Context object including all available variables/functions.
+ * @param options.scope Scope including all available variables/functions.
  * @returns Evaluation result.
  *
  * @example
  * ```js
  * const result = evaluate('user.role || stubRole()', {
- *   context: {
+ *   scope: ScopeStack.fromObjects({
  *     user: { role: null },
  *     stubRole: () => 'guest',
- *   }
+ *   }),
  * });
  *
  * console.log(result); // 'guest'
  * ```
  */
 export function evaluate(expression: string, options?: EvaluateOptions): unknown {
-  const context = options?.context;
+  const scope = options?.scope;
   const tokens = tokenize(expression);
   let index = 0;
 
@@ -307,7 +332,7 @@ export function evaluate(expression: string, options?: EvaluateOptions): unknown
           return undefined;
         }
 
-        const fn = context?.get(token);
+        const fn = scope?.resolve(token, NOT_FOUND);
 
         if (typeof fn !== 'function') {
           throw new Error(`Function "${token}" is not defined`);
@@ -320,11 +345,17 @@ export function evaluate(expression: string, options?: EvaluateOptions): unknown
         return undefined;
       }
 
-      if (!context?.has(token)) {
+      if (!scope) {
         throw new Error(`Variable "${token}" is not defined`);
       }
 
-      return context.get(token);
+      const resolved = scope.resolve(token, NOT_FOUND);
+
+      if (resolved === NOT_FOUND) {
+        throw new Error(`Variable "${token}" is not defined`);
+      }
+
+      return resolved;
     }
 
     throw new Error(`Unexpected token: ${token}`);

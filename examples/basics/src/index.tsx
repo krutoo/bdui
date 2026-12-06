@@ -4,8 +4,8 @@ import {
   BehaviorProvider,
   CoreComponents,
   type Element,
-  ExpressionContext,
   type Primitive,
+  ScopeStack,
 } from '@krutoo/bdui';
 import { Accordion } from '#components/accordion/mod.ts';
 import { App } from '#components/app/mod.ts';
@@ -58,6 +58,11 @@ const components: Record<string, ComponentType<Record<string, unknown>> | undefi
 createRoot(document.querySelector('#root')!).render(
   <BehaviorProvider
     components={components}
+    expressions={{
+      scope: ScopeStack.fromObjects({
+        random: Math.random,
+      }),
+    }}
     http={{
       async retrieveReplacers(res) {
         const data = (await res.json()) as {
@@ -77,8 +82,6 @@ createRoot(document.querySelector('#root')!).render(
       },
     }}
   >
-    <ExpressionContext value={{ extraContext: { random: () => Math.random() } }}>
-      <App />
-    </ExpressionContext>
+    <App />
   </BehaviorProvider>,
 );

@@ -47,3 +47,11 @@ export {
 
 // utils
 export { renderToJSON } from './utils/render-to-json.ts';
+
+// shared
+export {
+  ScopeStack,
+  type EvaluateScope,
+  type EvaluateOptions,
+  evaluate,
+} from './shared/expression.ts';

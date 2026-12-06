@@ -1,8 +1,11 @@
 import { type FC, useEffect, useMemo } from 'react';
 import { useLatestRef, useStableCallback } from '@krutoo/utils/react';
+import { ScopeStack } from '#shared/expression';
 import type { CoreDependencies } from '#types/core';
 import type { ResponseReplacersRetriever } from '#types/http';
 import { BehaviorContext, type BehaviorContextValue } from '../../context/behavior.ts';
+import { ExpressionContext } from '../../context/expression.ts';
+import { createEvaluateBuiltins } from '../../utils/expression.ts';
 import { createFetchHttpClient } from '../../utils/http-client.ts';
 import { TaskQueue } from '../../utils/task-queue.ts';
 import type { BehaviorProviderProps } from './types.ts';
@@ -20,7 +23,7 @@ const defaults = {
  * @returns `ReactNode`.
  */
 export const BehaviorProvider: FC<BehaviorProviderProps> = props => {
-  const { children, components, http } = props;
+  const { children, components, http, expressions } = props;
 
   const client = useMemo(() => {
     return http?.client ?? createFetchHttpClient();
@@ -53,7 +56,19 @@ export const BehaviorProvider: FC<BehaviorProviderProps> = props => {
     };
   }, [client, retrieveReplacers]);
 
-  const context = useMemo<BehaviorContextValue>(() => {
+  const evalBuiltins = useMemo(() => {
+    return ScopeStack.fromObjects(createEvaluateBuiltins(elements));
+  }, [elements]);
+
+  const evalExtras = expressions?.scope;
+
+  const expressionContext = useMemo(() => {
+    return {
+      scope: evalExtras ? ScopeStack.combine(evalBuiltins, evalExtras) : evalBuiltins,
+    };
+  }, [evalBuiltins, evalExtras]);
+
+  const behaviorContext = useMemo<BehaviorContextValue>(() => {
     return {
       components,
       elements,
@@ -67,5 +82,9 @@ export const BehaviorProvider: FC<BehaviorProviderProps> = props => {
     return tasks.init();
   }, [tasks]);
 
-  return <BehaviorContext value={context}>{children}</BehaviorContext>;
+  return (
+    <BehaviorContext value={behaviorContext}>
+      <ExpressionContext value={expressionContext}>{children}</ExpressionContext>
+    </BehaviorContext>
+  );
 };
