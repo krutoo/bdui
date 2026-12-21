@@ -3,8 +3,8 @@ import { wait } from '@krutoo/utils';
 import { useStableCallback } from '@krutoo/utils/react';
 import type { AbortableContext } from '#types/abort';
 import type { CoreComponent } from '#types/core';
+import { BehaviorContext } from '../../context/behavior.ts';
 import { CommandSequenceContext } from '../../context/command.ts';
-import { BehaviorContext } from '../../mod.ts';
 import type { WaitProps } from './types.ts';
 
 export const Wait: CoreComponent<'Wait', WaitProps> = ({ id, timeout }) => {

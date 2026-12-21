@@ -5,8 +5,9 @@ import { createStore } from '@krutoo/utils/store';
 import { parseResponse } from '#shared/fetch';
 import type { AbortableContext } from '#types/abort';
 import type { CoreComponent } from '#types/core';
+import { BehaviorContext } from '../../context/behavior.ts';
+import { useEvaluate } from '../../hooks/use-evaluate.ts';
 import { useParamEval } from '../../hooks/use-param-eval.ts';
-import { BehaviorContext, useEvaluate } from '../../mod.ts';
 import { buildRequest } from '../../utils/build-request.ts';
 import type { InfiniteQueryProps } from './types.ts';
 

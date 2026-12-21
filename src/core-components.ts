@@ -6,6 +6,7 @@ import { Display } from './components/display/mod.ts';
 import { Each } from './components/each/mod.ts';
 import { Form } from './components/form/mod.ts';
 import { InfiniteQuery } from './components/infinite-query/mod.ts';
+import { Param } from './components/param/mod.ts';
 import { Query } from './components/query/mod.ts';
 import { State } from './components/state/mod.ts';
 import { Wait } from './components/wait/mod.ts';
@@ -20,13 +21,14 @@ export const CoreComponents: CoreComponentsMap = {
   [Command.Sequence.displayName]: Command.Sequence,
   [Condition.displayName]: Condition,
   [Defer.displayName]: Defer,
-  [Form.displayName]: Form,
-  [Query.displayName]: Query,
-  [Each.displayName]: Each,
   [Display.displayName]: Display,
+  [Each.displayName]: Each,
+  [Form.displayName]: Form,
+  [InfiniteQuery.displayName]: InfiniteQuery,
+  [Param.displayName]: Param,
+  [Query.displayName]: Query,
   [State.displayName]: State,
   [State.Insertion.displayName]: State.Insertion,
   [State.Removal.displayName]: State.Removal,
-  [InfiniteQuery.displayName]: InfiniteQuery,
   [Wait.displayName]: Wait,
 };

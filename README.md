@@ -351,7 +351,7 @@ const markup = (
 `State` allows you to just store any JSON-value.
 It renders nothing but you can render value from it by `Display` and also use it in expressions.
 
-To define initial state you need to use _param definition_ list.
+To define initial state you need to use `Param` elements inside `State`.
 
 You also can change state by `State.Insertion` and `State.Removal` commands.
 
@@ -361,17 +361,19 @@ import { Button, Heading } from '#components';
 
 const markup = (
   <>
-    <State id='counter' init={[{ key: 'count', type: 'int', value: '0' }]} />
+    <State id='counter'>
+      {/* Here we define initial value, here can be multiple `Param`s */}
+      <Param path='count' type='int' value='0' />
+    </State>
 
     <Heading>
       <Display of='{{ stateOf("counter").count }}' />
     </Heading>
 
-    <State.Insertion
-      id='counter_inc'
-      target='counter'
-      value={[{ key: 'count', type: 'int', value: '{{ stateOf("counter").count + 1 }}' }]}
-    />
+    <State.Insertion id='counter_inc' target='counter'>
+      {/* Here we define what and where we will insert */}
+      <Param path='count' type='int' value='{{ stateOf("counter").count + 1 }}' />
+    </State.Insertion>
 
     <Button onClick='counter_inc'>Add</Button>
   </>

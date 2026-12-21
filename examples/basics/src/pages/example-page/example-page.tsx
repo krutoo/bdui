@@ -7,6 +7,7 @@ import {
   Each,
   Form,
   InfiniteQuery,
+  Param,
   Query,
   State,
 } from '@krutoo/bdui';
@@ -33,22 +34,21 @@ export function ExamplePage(): ReactNode {
           <Paragraph>Simple counter as example</Paragraph>
 
           {/* value is a JSON-number */}
-          <State id='counter' init={[{ type: 'int', value: '0' }]} />
+          <State id='counter'>
+            <Param type='int' value='0' />
+          </State>
 
           <Paragraph>
             Count is <Display of='{{ stateOf("counter") }}' />
           </Paragraph>
 
-          <State.Insertion
-            id='counter_inc'
-            target='counter'
-            value={[{ type: 'int', value: '{{ stateOf("counter") + 1 }}' }]}
-          />
-          <State.Insertion
-            id='counter_dec'
-            target='counter'
-            value={[{ type: 'int', value: '{{ stateOf("counter") - 1 }}' }]}
-          />
+          <State.Insertion id='counter_inc' target='counter'>
+            <Param type='int' value='{{ stateOf("counter") + 1 }}' />
+          </State.Insertion>
+
+          <State.Insertion id='counter_dec' target='counter'>
+            <Param type='int' value='{{ stateOf("counter") - 1 }}' />
+          </State.Insertion>
 
           <Flex gap='12px'>
             <Button command='run' commandFor='counter_dec'>
@@ -128,35 +128,16 @@ export function ExamplePage(): ReactNode {
           <Paragraph>You can add/remove some fields</Paragraph>
 
           {/* value is a JSON-array */}
-          <State
-            id='dynamic_form'
-            init={[
-              {
-                key: '[0].id',
-                value: 'foo',
-              },
-              {
-                key: '[0].value',
-                value: 'foo',
-              },
-              {
-                key: '[1].id',
-                value: 'bar',
-              },
-              {
-                key: '[1].value',
-                value: 'bar',
-              },
-              {
-                key: '[2].id',
-                value: 'baz',
-              },
-              {
-                key: '[2].value',
-                value: 'baz',
-              },
-            ]}
-          />
+          <State id='dynamic_form'>
+            <Param path='[0].id' value='foo' />
+            <Param path='[0].value' value='foo' />
+
+            <Param path='[1].id' value='bar' />
+            <Param path='[1].value' value='bar' />
+
+            <Param path='[2].id' value='baz' />
+            <Param path='[2].value' value='baz' />
+          </State>
 
           <Each of='{{ stateOf("dynamic_form") }}' indexAs='$i' keyBy='{{ $item.id }}'>
             <Flex grow gap='10px'>
@@ -177,20 +158,16 @@ export function ExamplePage(): ReactNode {
 
           <Flex gap='8px'>
             <Condition if='{{ stateOf("dynamic_form").length < 5 }}'>
-              <State.Insertion
-                id='dynamic_form/add_field'
-                target='dynamic_form'
-                value={[
-                  {
-                    key: '{{ concat("[", stateOf("dynamic_form").length, "]", ".id") }}',
-                    value: '{{concat("new_field", random())}}',
-                  },
-                  {
-                    key: '{{ concat("[", stateOf("dynamic_form").length, "]", ".value") }}',
-                    value: 'New field',
-                  },
-                ]}
-              />
+              <State.Insertion id='dynamic_form/add_field' target='dynamic_form'>
+                <Param
+                  path='{{ concat("[", stateOf("dynamic_form").length, "]", ".id") }}'
+                  value='{{ concat("new_field", random()) }}'
+                />
+                <Param
+                  path='{{ concat("[", stateOf("dynamic_form").length, "]", ".value") }}'
+                  value='New field'
+                />
+              </State.Insertion>
               <Button command='run' commandFor='dynamic_form/add_field'>
                 Add field
               </Button>

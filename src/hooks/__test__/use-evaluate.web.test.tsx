@@ -73,10 +73,7 @@ describe('useEvaluate', () => {
       </ExpressionContext>,
     );
 
-    assert.equal(
-      'error: Variable "fromAmbient" is not defined',
-      getByTestId('result').textContent,
-    );
+    assert.equal('error: Variable "fromAmbient" is not defined', getByTestId('result').textContent);
   });
 
   test('explicit scope can be combined with the ambient scope explicitly', () => {

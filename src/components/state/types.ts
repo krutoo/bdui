@@ -1,8 +1,13 @@
+import type { ReactNode } from 'react';
 import type { CoreComponent } from '#types/core';
 import type { ParamDefinition } from '#types/dto';
 
 export interface StateProps {
   id?: string;
+
+  children?: ReactNode;
+
+  /** @deprecated Use Param inside State. */
   init?: ParamDefinition[];
 }
 
@@ -15,6 +20,10 @@ export interface StateRemovalProps {
 export interface StateInsertionProps {
   id?: string;
   target?: string;
+
+  children?: ReactNode;
+
+  /** @deprecated Use Param inside State.Insertion. */
   value?: ParamDefinition[];
 }
 
