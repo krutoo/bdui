@@ -61,7 +61,7 @@ export function ExamplePage(): ReactNode {
         </Widget>
 
         <Widget>
-          <Heading level='2'>Defer markup</Heading>
+          <Heading level='2'>Using Defer element</Heading>
           <Paragraph>Defer element fetches markup by HTTP</Paragraph>
 
           <Defer id='status_info' resource='/api/bdui/status?delay=250' method='GET'>
@@ -76,8 +76,8 @@ export function ExamplePage(): ReactNode {
         </Widget>
 
         <Widget>
-          <Heading level='2'>Fetching any JSON</Heading>
-          <Paragraph>With display it by templating via expressions</Paragraph>
+          <Heading level='2'>Using Query element</Heading>
+          <Paragraph>To fetch any JSON and display it by templating via expressions</Paragraph>
 
           <Query id='users' resource='/api/users?delay=500' />
 
@@ -240,26 +240,51 @@ export function ExamplePage(): ReactNode {
 
         <Form
           id='status_form'
-          resource='/api/status'
+          resource='/api/status?delay=500'
           method='PUT'
           onSubmitDone='handle_submit_done'
         >
-          <Select id='field_status' name='status'>
+          <Condition if='{{ isFailed("status_form") }}'>
+            <Text color='#f00' value='Form submit failed' />
+          </Condition>
+
+          <Select id='field_status' name='status' disabled='{{ isPending("status_form") }}'>
             <Option value='foo'>Foo</Option>
             <Option value='bar'>Bar</Option>
             <Option value='baz'>Baz</Option>
           </Select>
 
           <Condition if='{{ valueOf("field_status") === "bar" || valueOf("field_status") === "baz" }}'>
-            <Input placeholder='Reason...' name='reason' />
+            <Flex direction='column' gap='6px'>
+              <Input
+                id='field_reason'
+                placeholder='Reason...'
+                name='reason'
+                disabled='{{ isPending("status_form") }}'
+                minLength='3'
+                maxLength='100'
+              />
+
+              <Condition if='{{ isInvalid("field_reason") }}'>
+                <Text color='#f00' value='Invalid reason text' />
+              </Condition>
+            </Flex>
           </Condition>
         </Form>
 
         <Flex grow gap='8px'>
-          <Button command='submit' commandFor='status_form'>
+          <Button
+            command='submit'
+            commandFor='status_form'
+            disabled='{{ isPending("status_form") }}'
+          >
             Submit
           </Button>
-          <Button command='close' commandFor='status_modal'>
+          <Button
+            command='close'
+            commandFor='status_modal'
+            disabled='{{ isPending("status_form") }}'
+          >
             Cancel
           </Button>
         </Flex>

@@ -7,49 +7,8 @@ await fs.rm('dist', { recursive: true, force: true });
 
 const config: Configuration[] = [
   {
-    name: 'client',
-    entry: {
-      index: './src/index.tsx',
-    },
-    output: {
-      path: path.resolve(import.meta.dirname, 'dist/client'),
-      filename: '[name].js',
-      publicPath: '/',
-      module: true,
-    },
-    plugins: [
-      //
-      utils.pluginTypeScript(),
-      utils.pluginCSS(),
-      utils.pluginHTML({
-        template: './src/index.html',
-      }),
-    ],
-    devServer: {
-      port: 1234,
-      hot: false,
-      static: false,
-      liveReload: true,
-      host: '0.0.0.0',
-      allowedHosts: 'all',
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-      },
-      proxy: [
-        {
-          context: ['/api'],
-          target: 'http://localhost:3200',
-          changeOrigin: true,
-          pathRewrite: { '^/api': '' },
-        },
-      ],
-      devMiddleware: {
-        writeToDisk: true,
-      },
-    },
-  },
-  {
     name: 'server',
+    target: 'node',
     entry: {
       index: './src/server/index.tsx',
     },
@@ -81,7 +40,50 @@ const config: Configuration[] = [
         blocking: false,
       }),
     ],
-    devServer: false,
+    devServer: {
+      port: 1234,
+      host: '0.0.0.0',
+      hot: false,
+      liveReload: true,
+      static: false,
+      allowedHosts: 'all',
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+      },
+      proxy: [
+        {
+          context: ['/api'],
+          target: 'http://localhost:3200',
+          changeOrigin: true,
+          pathRewrite: { '^/api': '' },
+        },
+      ],
+      devMiddleware: {
+        writeToDisk: true,
+      },
+    },
+  },
+  {
+    name: 'client',
+    target: 'web',
+    dependencies: ['server'],
+    entry: {
+      index: './src/index.tsx',
+    },
+    output: {
+      path: path.resolve(import.meta.dirname, 'dist/client'),
+      filename: '[name].js',
+      publicPath: '/',
+      module: true,
+    },
+    plugins: [
+      //
+      utils.pluginTypeScript(),
+      utils.pluginCSS(),
+      utils.pluginHTML({
+        template: './src/index.html',
+      }),
+    ],
   },
 ];
 

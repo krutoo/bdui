@@ -1,11 +1,11 @@
 import { useContext, useEffect, useMemo } from 'react';
 import type { Status } from '@krutoo/utils';
 import { useLatestRef, useStableCallback } from '@krutoo/utils/react';
-import { type Store, createStore } from '@krutoo/utils/store';
+import { createStore } from '@krutoo/utils/store';
 import { parseResponse } from '#shared/fetch';
 import type { CoreComponent } from '#types/core';
 import { BehaviorContext } from '../../context/behavior.ts';
-import { FormContext, type FormContextValue } from '../../context/form.ts';
+import { FormContext, type FormContextValue, type FormFieldEntry } from '../../context/form.ts';
 import { useParamEval } from '../../hooks/use-param-eval.ts';
 import { type RequestParamDefinition } from '../../types/http.ts';
 import { buildRequest } from '../../utils/build-request.ts';
@@ -15,12 +15,6 @@ interface FormState {
   status: Status;
   data: unknown;
   error: unknown;
-}
-
-interface FieldEntry {
-  id: string;
-  name: string;
-  store: Store<{ value: string }>;
 }
 
 /**
@@ -42,7 +36,7 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
       error: null,
     });
   }, []);
-  const fields = useMemo(() => new Set<FieldEntry>(), []);
+  const fields = useMemo(() => new Set<FormFieldEntry>(), []);
 
   const registerField = useStableCallback<FormContextValue['registerField']>(field => {
     const entry = {
@@ -65,6 +59,12 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
     }
 
     try {
+      for (const field of fields) {
+        if (!field.checkValidity()) {
+          return;
+        }
+      }
+
       const request = buildRequest(resource, {
         method,
         params: [

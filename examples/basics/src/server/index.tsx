@@ -23,13 +23,33 @@ app.use(async (req, res, next) => {
 // API endpoints
 
 app.put('/status', async (req, res) => {
-  if (req.body.status) {
-    status.value = req.body.status;
-    status.history.push({
-      date: format(new Date(), 'dd.MM.yyyy, HH:mm'),
-      value: req.body.status,
-    });
+  if (!req.body.status) {
+    return res.status(422).send({ message: 'Missing status' });
   }
+
+  const reason = req.body.reason;
+
+  if (['bar', 'baz'].includes(req.body.status) && !req.body.reason) {
+    return res.status(422).send({ message: 'Missing reason' });
+  }
+
+  if (typeof reason === 'string') {
+    if (reason.length < 3) {
+      res.status(422).send({ message: 'reason is too short' });
+      return;
+    }
+
+    if (reason.length > 100) {
+      res.status(422).send({ message: 'reason is too long' });
+      return;
+    }
+  }
+
+  status.value = req.body.status;
+  status.history.push({
+    date: format(new Date(), 'dd.MM.yyyy, HH:mm'),
+    value: req.body.status,
+  });
 
   res.send();
 });

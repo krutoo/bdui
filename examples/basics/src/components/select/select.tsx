@@ -1,5 +1,14 @@
-import { type ReactNode, useEffect, useRef } from 'react';
-import { useFormField } from '@krutoo/bdui';
+import {
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
+import { BehaviorContext, useFormField } from '@krutoo/bdui';
+import { useStableCallback } from '@krutoo/utils/react';
+import { createStore } from '@krutoo/utils/store';
 import styles from './select.m.css';
 
 export interface SelectProps {
@@ -7,20 +16,69 @@ export interface SelectProps {
   name?: string;
   defaultValue?: string;
   children?: ReactNode;
+  disabled?: boolean | string;
 }
 
-export function Select({ id, name, defaultValue, children }: SelectProps): ReactNode {
-  const ref = useRef<HTMLSelectElement>(null);
-  const { value, handleChange } = useFormField({ id, name, defaultValue });
+export function Select({ id, name, defaultValue, children, disabled }: SelectProps): ReactNode {
+  const { elements } = useContext(BehaviorContext);
+
+  const store = useMemo(() => {
+    return createStore({ value: defaultValue ?? '' });
+  }, []);
+
+  const { value } = useSyncExternalStore(store.subscribe, store.get, store.get);
+
+  const handleChange = useStableCallback((event: { target: { value: string } }) => {
+    store.set({ value: event.target.value });
+  });
+
+  useFormField({
+    name,
+    store,
+  });
 
   useEffect(() => {
-    if (ref.current) {
-      handleChange({ target: ref.current });
+    if (!id) {
+      return;
     }
-  }, [handleChange]);
+
+    elements.set(id, {
+      id,
+      type: 'select',
+      store,
+      commands: {},
+    });
+
+    return () => {
+      elements.delete(id);
+    };
+  }, [id, elements, store]);
+
+  const ref = useRef<HTMLSelectElement>(null);
+
+  // select defines it default value by options so we need to sync it with store
+  useEffect(() => {
+    const element = ref.current;
+
+    if (!element) {
+      return;
+    }
+
+    store.set({
+      value: element.value,
+    });
+  }, [store]);
 
   return (
-    <select ref={ref} id={id} value={value} onChange={handleChange} className={styles.select}>
+    <select
+      ref={ref}
+      id={id}
+      value={value}
+      defaultValue={defaultValue}
+      disabled={Boolean(disabled)}
+      className={styles.select}
+      onChange={handleChange}
+    >
       {children}
     </select>
   );

@@ -41,8 +41,8 @@ export function Button({ id, command, commandFor, children, disabled }: ButtonPr
     <button
       type='button'
       className={styles.button}
-      onClick={handleClick}
       disabled={Boolean(disabled)}
+      onClick={handleClick}
     >
       {children}
     </button>

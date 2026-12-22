@@ -25,7 +25,8 @@
     "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "check": "tsc -p . --noEmit",
     "test": "node --import ts-loader --import ./scripts/setup-tests.ts ./scripts/test.ts",
-    "build": "node ./scripts/build.ts"
+    "build": "node ./scripts/build.ts",
+    "watch": "node --watch-path=./src scripts/build.ts"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",

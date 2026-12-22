@@ -1,9 +1,11 @@
-import { type ComponentType } from 'react';
+import { type ComponentType, type FC, type PropsWithChildren, useContext, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
+  BehaviorContext,
   BehaviorProvider,
   CoreComponents,
   type Element,
+  ExpressionContext,
   type Primitive,
   ScopeStack,
 } from '@krutoo/bdui';
@@ -55,14 +57,40 @@ const components: Record<string, ComponentType<Record<string, unknown>> | undefi
   [Flex.displayName]: Flex,
 };
 
+const ExtraScopeProvider: FC<PropsWithChildren> = ({ children }) => {
+  const { elements } = useContext(BehaviorContext);
+  const { scope: defaults } = useContext(ExpressionContext);
+
+  const extended = useMemo(() => {
+    return ScopeStack.combine(
+      defaults,
+      ScopeStack.fromObjects({
+        random: Math.random,
+        isInvalid: (elementId: string) => {
+          const element = elements.get(elementId);
+
+          if (!element || !element.store) {
+            return false;
+          }
+
+          return (element.store.get() as { invalid?: boolean }).invalid ?? false;
+        },
+      }),
+    );
+  }, [defaults, elements]);
+
+  const expressionContext = useMemo(() => {
+    return {
+      scope: extended,
+    };
+  }, [extended]);
+
+  return <ExpressionContext value={expressionContext}>{children}</ExpressionContext>;
+};
+
 createRoot(document.querySelector('#root')!).render(
   <BehaviorProvider
     components={components}
-    expressions={{
-      scope: ScopeStack.fromObjects({
-        random: Math.random,
-      }),
-    }}
     http={{
       async retrieveReplacers(res) {
         const data = (await res.json()) as {
@@ -82,6 +110,8 @@ createRoot(document.querySelector('#root')!).render(
       },
     }}
   >
-    <App />
+    <ExtraScopeProvider>
+      <App />
+    </ExtraScopeProvider>
   </BehaviorProvider>,
 );
