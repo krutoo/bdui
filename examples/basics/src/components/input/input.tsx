@@ -65,7 +65,7 @@ export const Input: FC<InputProps> = ({
 
     elements.set(id, {
       id,
-      type: 'input',
+      type: 'Input',
       store,
       commands: {},
     });

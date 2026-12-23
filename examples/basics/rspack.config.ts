@@ -5,6 +5,20 @@ import type { Configuration } from '@rspack/core';
 
 await fs.rm('dist', { recursive: true, force: true });
 
+const watchOptions = {
+  ignored: (entry: string): boolean => {
+    if (entry.includes('.git')) {
+      return true;
+    }
+
+    if (entry.includes('node_modules')) {
+      return !entry.includes('@krutoo/bdui');
+    }
+
+    return false;
+  },
+};
+
 const config: Configuration[] = [
   {
     name: 'server',
@@ -40,6 +54,7 @@ const config: Configuration[] = [
         blocking: false,
       }),
     ],
+    watchOptions,
     devServer: {
       port: 1234,
       host: '0.0.0.0',
@@ -84,6 +99,7 @@ const config: Configuration[] = [
         template: './src/index.html',
       }),
     ],
+    watchOptions,
   },
 ];
 

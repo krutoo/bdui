@@ -3,12 +3,13 @@ import type { FC, ReactNode } from 'react';
 export interface FlexProps {
   grow?: boolean;
   direction?: 'row' | 'column';
+  align?: 'start' | 'end' | 'center';
   justify?: 'start' | 'end' | 'center';
   gap?: `${number}px`;
   children?: ReactNode;
 }
 
-export const Flex: FC<FlexProps> = ({ grow, direction, gap, justify, children }) => {
+export const Flex: FC<FlexProps> = ({ grow, direction, gap, justify, children, align }) => {
   return (
     <div
       style={{
@@ -16,6 +17,14 @@ export const Flex: FC<FlexProps> = ({ grow, direction, gap, justify, children })
         flexGrow: grow ? '1' : '0',
         flexDirection: direction,
         gap,
+        alignItems:
+          align === 'start'
+            ? 'flex-start'
+            : align === 'end'
+              ? 'flex-end'
+              : align === 'center'
+                ? 'center'
+                : undefined,
         justifyContent:
           justify === 'start'
             ? 'flex-start'

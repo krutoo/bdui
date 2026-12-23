@@ -77,7 +77,7 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
     };
 
     elements.set(id, {
-      type: 'Deferred',
+      type: 'Defer',
       id,
       store,
       commands: {

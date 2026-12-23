@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { BehaviorContext } from '@krutoo/bdui';
-import { useExactClick } from '@krutoo/utils/react';
+import { Portal, useExactClick } from '@krutoo/utils/react';
 import { createStore } from '@krutoo/utils/store';
 import styles from './modal.m.css';
 
@@ -56,7 +56,7 @@ export const Modal: ModalComponent = ({ id, children, defaultOpen }) => {
     }
 
     elements.set(id, {
-      type: 'modal',
+      type: 'Modal',
       id,
       store,
       commands: {
@@ -86,11 +86,13 @@ export const Modal: ModalComponent = ({ id, children, defaultOpen }) => {
   }
 
   return (
-    <div className={styles.backdrop} {...backdropClickBind}>
-      <div ref={focusElement} className={styles.modal} tabIndex={-1}>
-        {children}
+    <Portal>
+      <div className={styles.backdrop} {...backdropClickBind}>
+        <div ref={focusElement} className={styles.modal} tabIndex={-1}>
+          {children}
+        </div>
       </div>
-    </div>
+    </Portal>
   );
 };
 

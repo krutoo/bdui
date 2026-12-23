@@ -55,7 +55,7 @@ export const Accordion: AccordionComponent = ({ id, children }) => {
     }
 
     elements.set(id, {
-      type: 'modal',
+      type: 'Accordion',
       id,
       store,
       commands: {

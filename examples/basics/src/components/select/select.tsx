@@ -45,7 +45,7 @@ export const Select: FC<SelectProps> = ({ id, name, defaultValue, children, disa
 
     elements.set(id, {
       id,
-      type: 'select',
+      type: 'Select',
       store,
       commands: {},
     });

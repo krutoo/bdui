@@ -26,7 +26,7 @@ export const Button: FC<ButtonProps> = ({ id, command, commandFor, children, dis
 
     elements.set(id, {
       id,
-      type: 'button',
+      type: 'Button',
       commands: {
         click() {},
       },
