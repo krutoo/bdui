@@ -238,15 +238,17 @@ Also there is some builtin functions:
 `Defer` allows you to declare tree part that should be fetched after mount. It will render children until response is done. Think about `Defer` as an `img` but instead image file it will load and render markup.
 
 ```tsx
-import { Defer, Condition } from '@krutoo/bdui';
+import { Condition, Defer } from '@krutoo/bdui';
 import { Skeleton } from '#components';
 
 const markup = (
-  <Defer id='widget' resource='/api/bdui/some-widget?foo=bar' />
+  <>
+    <Defer id='widget' resource='/api/bdui/some-widget?foo=bar' />
 
-  <Condition if='{{ isPending("widget") }}'>
-    <Skeleton />
-  </Condition>
+    <Condition if='{{ isPending("widget") }}'>
+      <Skeleton />
+    </Condition>
+  </>
 );
 ```
 
@@ -372,7 +374,7 @@ const markup = (
       <Display of='{{ stateOf("counter").count }}' />
     </Heading>
 
-    <State.Insertion id='counter_inc' target='counter'>
+    <State.Insertion id='counter_inc' for='counter'>
       {/* Here we define what and where we will insert */}
       <Param path='count' type='int' value='{{ stateOf("counter").count + 1 }}' />
     </State.Insertion>

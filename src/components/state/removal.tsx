@@ -13,18 +13,18 @@ import type { StateRemovalProps } from './types.ts';
  */
 export const StateRemoval: CoreComponent<'State.Removal', StateRemovalProps> = ({
   id,
-  target,
-  from,
+  for: targetId,
+  path,
 }) => {
   const { elements } = useContext(BehaviorContext);
   const { registerCommand } = useContext(CommandSequenceContext);
 
   const run = useStableCallback(() => {
-    if (!target || !from) {
+    if (!targetId || !path) {
       return;
     }
 
-    const element = elements.get(target);
+    const element = elements.get(targetId);
 
     if (!element?.store) {
       return;
@@ -32,7 +32,7 @@ export const StateRemoval: CoreComponent<'State.Removal', StateRemovalProps> = (
 
     // @todo вынести structuredClone в зависимости
     // @todo UPD вынести в зависимости механизм немутабельного обновления aka `patch(obj, (draft) => { draft.foo = 123 })` (как в immer)
-    element.store.set(unset(structuredClone(element.store.get()), from));
+    element.store.set(unset(structuredClone(element.store.get()), path));
   });
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export const StateRemoval: CoreComponent<'State.Removal', StateRemovalProps> = (
     return () => {
       elements.delete(id);
     };
-  }, [id, target, from, elements, run]);
+  }, [id, targetId, path, elements, run]);
 
   useEffect(() => {
     return registerCommand({ run });

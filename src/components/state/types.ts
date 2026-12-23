@@ -14,10 +14,10 @@ export interface StateRemovalProps {
   id?: string;
 
   /** Target state id. */
-  target?: string;
+  for?: string;
 
   /** Path in state to remove. */
-  from?: string;
+  path?: string;
 }
 
 export interface StateInsertionProps {
@@ -25,7 +25,7 @@ export interface StateInsertionProps {
   id?: string;
 
   /** Target state id. */
-  target?: string;
+  for?: string;
 
   /** Any content. `Param` elements expected here to configure initial state. */
   children?: ReactNode;

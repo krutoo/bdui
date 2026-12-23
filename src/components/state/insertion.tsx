@@ -16,7 +16,7 @@ import type { StateInsertionProps } from './types.ts';
  */
 export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProps> = ({
   id,
-  target,
+  for: targetId,
   children,
 }) => {
   const { elements } = useContext(BehaviorContext);
@@ -26,11 +26,11 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
   const paramPool = useParamPoolRoot();
 
   const run = useStableCallback(() => {
-    if (!target) {
+    if (!targetId) {
       return;
     }
 
-    const element = elements.get(target);
+    const element = elements.get(targetId);
 
     if (element?.type !== 'State' || !element?.store || paramPool.items.size === 0) {
       return;
@@ -59,7 +59,7 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
     return () => {
       elements.delete(id);
     };
-  }, [id, target, elements, run]);
+  }, [id, targetId, elements, run]);
 
   useEffect(() => {
     return registerCommand({ run });
