@@ -20,6 +20,10 @@ export function createEvaluateBuiltins(elements: ElementRegistry): Record<string
       return value?.[value.length - 1];
     },
 
+    lengthOf(value: string | unknown[]) {
+      return value?.length ?? 0;
+    },
+
     concat(...rest: unknown[]) {
       return rest.join('');
     },
