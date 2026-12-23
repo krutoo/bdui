@@ -1,3 +1,4 @@
 {
-  "extends": ["@krutoo/presets/tsconfig.build.json", "./tsconfig.base.json"]
+  "extends": ["@krutoo/presets/tsconfig.build.json", "./tsconfig.base.json"],
+  "exclude": ["./dist/*", "./examples/*", "**/__test__/*"]
 }
