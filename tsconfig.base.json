@@ -15,5 +15,5 @@
       "#shared/fetch": ["./src/shared/fetch.ts"]
     }
   },
-  "exclude": ["./dist/*", "./examples/*"]
+  "exclude": ["./dist/*", "./examples/*", "**/__test__/*"]
 }
