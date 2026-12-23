@@ -5,9 +5,12 @@ import { createStore } from '@krutoo/utils/store';
 import { parseResponse } from '#shared/fetch';
 import type { AbortableContext } from '#types/abort';
 import type { CoreComponent } from '#types/core';
+import type { RequestParamDefinition } from '#types/http';
 import { BehaviorContext } from '../../context/behavior.ts';
+import { ParamPoolContext } from '../../context/param.ts';
 import { useEvaluate } from '../../hooks/use-evaluate.ts';
 import { useParamEval } from '../../hooks/use-param-eval.ts';
+import { useParamPoolRoot } from '../../hooks/use-param-pool-root.ts';
 import { buildRequest } from '../../utils/build-request.ts';
 import type { InfiniteQueryProps } from './types.ts';
 
@@ -34,7 +37,7 @@ function getDefaultState(): InfiniteQueryState {
 }
 
 export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> = props => {
-  const { id, resource, method, params, hasNextPage } = props;
+  const { id, resource, method, params, hasNextPage, children } = props;
   const { elements, dependencies } = useContext(BehaviorContext);
   const { http } = dependencies;
   const { client } = http;
@@ -73,7 +76,11 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
       try {
         const request = buildRequest(resource, {
           method,
-          params: params?.map(evaluateParam),
+          params: [
+            //
+            ...([...paramPool.items].map(evaluateParam) as RequestParamDefinition[]),
+            ...(params?.map(evaluateParam) ?? []),
+          ],
         });
 
         const response = await client.fetch(request);
@@ -182,7 +189,9 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
     };
   }, [id, elements, store, reset, execute, invalidate, goNextPage, goPrevPage]);
 
-  return null;
+  const paramPool = useParamPoolRoot();
+
+  return <ParamPoolContext value={paramPool.context}>{children}</ParamPoolContext>;
 };
 
 InfiniteQuery.displayName = 'InfiniteQuery';

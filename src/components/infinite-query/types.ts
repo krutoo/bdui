@@ -1,9 +1,13 @@
+import type { ReactNode } from 'react';
 import type { RequestParamDefinition } from '#types/http';
 
 export interface InfiniteQueryProps {
   id?: string;
   method?: string;
   resource?: string;
-  params?: RequestParamDefinition[];
   hasNextPage?: string;
+  children?: ReactNode;
+
+  /** @deprecated */
+  params?: RequestParamDefinition[];
 }

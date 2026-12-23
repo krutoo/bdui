@@ -5,8 +5,11 @@ import { createStore } from '@krutoo/utils/store';
 import { parseResponse } from '#shared/fetch';
 import type { AbortableContext } from '#types/abort';
 import type { CoreComponent } from '#types/core';
+import type { RequestParamDefinition } from '#types/http';
 import { BehaviorContext } from '../../context/behavior.ts';
+import { ParamPoolContext } from '../../context/param.ts';
 import { useParamEval } from '../../hooks/use-param-eval.ts';
+import { useParamPoolRoot } from '../../hooks/use-param-pool-root.ts';
 import { buildRequest } from '../../utils/build-request.ts';
 import type { QueryProps } from './types.ts';
 
@@ -36,6 +39,7 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
   method,
   resource,
   params,
+  children,
 }: QueryProps) => {
   const { elements, dependencies } = useContext(BehaviorContext);
   const { http } = dependencies;
@@ -73,7 +77,11 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
     try {
       const request = buildRequest(resource, {
         method,
-        params: params?.map(evaluateParam),
+        params: [
+          //
+          ...([...paramPool.items].map(evaluateParam) as RequestParamDefinition[]),
+          ...(params?.map(evaluateParam) ?? []),
+        ],
       });
 
       const response = await client.fetch(request, { signal });
@@ -131,7 +139,9 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
     };
   }, [id, elements, store, execute, reset]);
 
-  return null;
+  const paramPool = useParamPoolRoot();
+
+  return <ParamPoolContext value={paramPool.context}>{children}</ParamPoolContext>;
 };
 
 Query.displayName = 'Query';

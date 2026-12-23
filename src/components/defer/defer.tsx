@@ -2,8 +2,11 @@ import { useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import type { Status } from '@krutoo/utils';
 import { createStore } from '@krutoo/utils/store';
 import type { Element, Primitive } from '#types/dto';
+import type { RequestParamDefinition } from '#types/http';
 import { BehaviorContext } from '../../context/behavior.ts';
+import { ParamPoolContext } from '../../context/param.ts';
 import { useParamEval } from '../../hooks/use-param-eval.ts';
+import { useParamPoolRoot } from '../../hooks/use-param-pool-root.ts';
 import type { CoreComponent } from '../../types/core.ts';
 import { buildRequest } from '../../utils/build-request.ts';
 import { BehaviorRenderer } from '../behavior-renderer/mod.ts';
@@ -47,7 +50,10 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
 
       const request = buildRequest(resource, {
         method,
-        params: params?.map(evaluateParam),
+        params: [
+          ...([...paramPool.items].map(evaluateParam) as RequestParamDefinition[]),
+          ...(params?.map(evaluateParam) ?? []),
+        ],
       });
 
       tasks.enqueue({
@@ -81,6 +87,14 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
       id,
       store,
       commands: {
+        invalidate() {
+          query();
+        },
+        flush() {
+          query({ flush: true });
+        },
+
+        // @todo сделать приватным
         fill(tree: Element | Primitive) {
           if (!Object.is(tree, store.get().tree)) {
             store.set({
@@ -88,12 +102,6 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
               tree,
             });
           }
-        },
-        invalidate() {
-          query();
-        },
-        flush() {
-          query({ flush: true });
         },
       },
     });
@@ -105,11 +113,14 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
     };
   }, [id, resource, method, params, elements, tasks, store, retrieveReplacers, evaluateParam]);
 
-  if (state.tree === null || state.tree === undefined) {
-    return children;
-  }
+  const paramPool = useParamPoolRoot();
 
-  return <BehaviorRenderer tree={state.tree} />;
+  return (
+    <ParamPoolContext value={paramPool.context}>
+      {children}
+      {state.tree && <BehaviorRenderer tree={state.tree} />}
+    </ParamPoolContext>
+  );
 };
 
 Defer.displayName = 'Defer';

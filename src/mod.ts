@@ -37,6 +37,7 @@ export { Param, type ParamProps } from './components/param/mod.ts';
 export { Query, type QueryProps } from './components/query/mod.ts';
 export { State, type StateProps } from './components/state/mod.ts';
 export { Wait, type WaitProps } from './components/wait/mod.ts';
+export { RequestParam, type RequestParamProps } from './components/request-param/mod.ts';
 
 // hooks
 export { useEvaluate } from './hooks/use-evaluate.ts';

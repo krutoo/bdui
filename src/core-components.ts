@@ -8,6 +8,7 @@ import { Form } from './components/form/mod.ts';
 import { InfiniteQuery } from './components/infinite-query/mod.ts';
 import { Param } from './components/param/mod.ts';
 import { Query } from './components/query/mod.ts';
+import { RequestParam } from './components/request-param/mod.ts';
 import { State } from './components/state/mod.ts';
 import { Wait } from './components/wait/mod.ts';
 
@@ -26,6 +27,7 @@ export const CoreComponents: CoreComponentsMap = {
   [Form.displayName]: Form,
   [InfiniteQuery.displayName]: InfiniteQuery,
   [Param.displayName]: Param,
+  [RequestParam.displayName]: RequestParam,
   [Query.displayName]: Query,
   [State.displayName]: State,
   [State.Insertion.displayName]: State.Insertion,

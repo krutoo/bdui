@@ -6,7 +6,9 @@ import { parseResponse } from '#shared/fetch';
 import type { CoreComponent } from '#types/core';
 import { BehaviorContext } from '../../context/behavior.ts';
 import { FormContext, type FormContextValue, type FormFieldEntry } from '../../context/form.ts';
+import { ParamPoolContext } from '../../context/param.ts';
 import { useParamEval } from '../../hooks/use-param-eval.ts';
+import { useParamPoolRoot } from '../../hooks/use-param-pool-root.ts';
 import { type RequestParamDefinition } from '../../types/http.ts';
 import { buildRequest } from '../../utils/build-request.ts';
 import type { FormProps } from './types.ts';
@@ -75,6 +77,9 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
             key: field.name,
             value: field.store.get().value,
           })),
+
+          ...([...paramPool.items].map(evaluateParam) as RequestParamDefinition[]),
+
           ...(params?.map(evaluateParam) ?? []),
         ],
       });
@@ -140,7 +145,13 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
     };
   }, [id, store, submit, elements]);
 
-  return <FormContext value={{ registerField }}>{children}</FormContext>;
+  const paramPool = useParamPoolRoot();
+
+  return (
+    <FormContext value={{ registerField }}>
+      <ParamPoolContext value={paramPool.context}>{children}</ParamPoolContext>
+    </FormContext>
+  );
 };
 
 Form.displayName = 'Form';

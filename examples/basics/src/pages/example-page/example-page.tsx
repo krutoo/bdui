@@ -9,6 +9,7 @@ import {
   InfiniteQuery,
   Param,
   Query,
+  RequestParam,
   State,
 } from '@krutoo/bdui';
 import { Button } from '#components/button/mod.ts';
@@ -64,9 +65,11 @@ export function ExamplePage(): ReactNode {
           <Heading level='2'>Using Defer element</Heading>
           <Paragraph>Defer element fetches markup by HTTP</Paragraph>
 
-          <Defer id='status_info' resource='/api/bdui/status?delay=250' method='GET'>
+          <Defer id='status_info' resource='/api/bdui/status?delay=250' method='GET' />
+
+          <Condition if='{{ isPending("status_info") }}'>
             <Skeleton preset='paragraph' />
-          </Defer>
+          </Condition>
 
           <Flex>
             <Button command='open' commandFor='status_modal'>
@@ -96,9 +99,11 @@ export function ExamplePage(): ReactNode {
           <Heading level='2'>Just markup</Heading>
           <Paragraph>With atomic defers</Paragraph>
 
-          <Defer id='users_domain_slot' resource='/api/bdui/users?delay=750' method='GET'>
+          <Defer id='users_domain_slot' resource='/api/bdui/users?delay=750' method='GET' />
+
+          <Condition if='{{ isPending("users_domain_slot") }}'>
             <Skeleton preset='text' />
-          </Defer>
+          </Condition>
 
           <Table>
             <Table.Head>
@@ -158,7 +163,7 @@ export function ExamplePage(): ReactNode {
 
           <Flex gap='8px'>
             <Condition if='{{ stateOf("dynamic_form").length < 5 }}'>
-              <State.Insertion id='dynamic_form/add_field' target='dynamic_form'>
+              <State.Insertion id='dynamic_form/add_item' target='dynamic_form'>
                 <Param
                   path='{{ concat("[", stateOf("dynamic_form").length, "]", ".id") }}'
                   value='{{ concat("new_field", random()) }}'
@@ -168,7 +173,7 @@ export function ExamplePage(): ReactNode {
                   value='New field'
                 />
               </State.Insertion>
-              <Button command='run' commandFor='dynamic_form/add_field'>
+              <Button command='run' commandFor='dynamic_form/add_item'>
                 Add field
               </Button>
             </Condition>
@@ -183,17 +188,9 @@ export function ExamplePage(): ReactNode {
 
           <Heading level='3'>Posts</Heading>
 
-          <InfiniteQuery
-            id='feed'
-            resource='/api/posts?limit=10&delay=500'
-            params={[
-              {
-                in: 'query',
-                key: 'skip',
-                value: '{{ dataOf("feed").pages.length * 10 }}',
-              },
-            ]}
-          />
+          <InfiniteQuery id='feed' resource='/api/posts?limit=10&delay=500'>
+            <RequestParam in='query' path='skip' value='{{ dataOf("feed").pages.length * 10 }}' />
+          </InfiniteQuery>
 
           <Condition if='{{ statusOf("feed") == "pending" && !dataOf("feed").pages.length }}'>
             <Text value='Loading first page...' />

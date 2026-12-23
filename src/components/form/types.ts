@@ -19,6 +19,9 @@ export interface FormProps {
   /** Id of runnable element (command) to run after response failure. */
   onSubmitFail?: string;
 
-  /** Extra params for request. */
+  /**
+   * Extra params for request.
+   * @deprecated
+   */
   params?: RequestParamDefinition[];
 }
