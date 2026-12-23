@@ -57,6 +57,10 @@ export const Command: CommandComponent = ({ id, type, for: target }) => {
         run,
       },
     });
+
+    return () => {
+      elements.delete(id);
+    };
   }, [id, elements, run]);
 
   useEffect(() => {
