@@ -70,7 +70,7 @@ export const BehaviorProvider: FC<BehaviorProviderProps> = props => {
 
   const behaviorContext = useMemo<BehaviorContextValue>(() => {
     return {
-      components,
+      components: components ?? {},
       elements,
       events: elements.events,
       tasks,
