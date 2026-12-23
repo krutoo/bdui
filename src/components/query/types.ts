@@ -7,6 +7,6 @@ export interface QueryProps {
   resource?: string;
   children?: ReactNode;
 
-  /** @deprecated */
+  /** @deprecated Use `RequestParam` inside instead. */
   params?: RequestParamDefinition[];
 }

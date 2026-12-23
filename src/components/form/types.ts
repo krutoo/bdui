@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 import type { RequestParamDefinition } from '#types/http';
 
 export interface FormProps {
+  /** Identifier. */
   id?: string;
 
-  /** Content. */
+  /** Any content. `RequestParam` will configure request. */
   children?: ReactNode;
 
   /** Valid URL, can be without origin. */
@@ -21,7 +22,7 @@ export interface FormProps {
 
   /**
    * Extra params for request.
-   * @deprecated
+   * @deprecated Use `RequestParam` inside instead.
    */
   params?: RequestParamDefinition[];
 }
