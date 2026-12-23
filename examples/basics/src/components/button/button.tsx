@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useContext, useEffect } from 'react';
+import { type FC, type ReactNode, useCallback, useContext, useEffect } from 'react';
 import { BehaviorContext } from '@krutoo/bdui';
 import styles from './button.m.css';
 
@@ -10,7 +10,7 @@ export interface ButtonProps {
   disabled?: boolean | string;
 }
 
-export function Button({ id, command, commandFor, children, disabled }: ButtonProps) {
+export const Button: FC<ButtonProps> = ({ id, command, commandFor, children, disabled }) => {
   const { elements } = useContext(BehaviorContext);
 
   const handleClick = useCallback(() => {
@@ -47,6 +47,6 @@ export function Button({ id, command, commandFor, children, disabled }: ButtonPr
       {children}
     </button>
   );
-}
+};
 
 Button.displayName = 'Button';

@@ -1,10 +1,11 @@
+import type { FC } from 'react';
 import styles from './skeleton.m.css';
 
 export interface SkeletonProps {
   preset?: 'text' | 'paragraph';
 }
 
-export function Skeleton({ preset = 'text' }: SkeletonProps) {
+export const Skeleton: FC<SkeletonProps> = ({ preset = 'text' }) => {
   if (preset === 'text') {
     return <div className={styles.skeleton}></div>;
   }
@@ -20,6 +21,6 @@ export function Skeleton({ preset = 'text' }: SkeletonProps) {
   }
 
   return null;
-}
+};
 
 Skeleton.displayName = 'Skeleton';

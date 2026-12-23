@@ -1,3 +1,5 @@
+import type { FC } from 'react';
+
 export interface TextProps {
   color?: string;
   value?: string;
@@ -5,7 +7,7 @@ export interface TextProps {
   italic?: boolean;
 }
 
-export function Text({ value, color, bold, italic }: TextProps) {
+export const Text: FC<TextProps> = ({ value, color, bold, italic }) => {
   return (
     <span
       style={{
@@ -17,6 +19,6 @@ export function Text({ value, color, bold, italic }: TextProps) {
       {value}
     </span>
   );
-}
+};
 
 Text.displayName = 'Text';

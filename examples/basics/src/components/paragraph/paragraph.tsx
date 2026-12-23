@@ -1,7 +1,11 @@
-import type { ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 
-export function Paragraph({ children }: { children?: ReactNode }) {
-  return <p>{children}</p>;
+export interface ParagraphProps {
+  children?: ReactNode;
 }
+
+export const Paragraph: FC<ParagraphProps> = ({ children }) => {
+  return <p>{children}</p>;
+};
 
 Paragraph.displayName = 'Paragraph';

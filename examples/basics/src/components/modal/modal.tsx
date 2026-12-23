@@ -1,4 +1,5 @@
 import {
+  type FC,
   type ReactNode,
   useCallback,
   useContext,
@@ -26,11 +27,13 @@ export interface ModalFooterProps {
   children?: ReactNode;
 }
 
-export function focusElement(element: HTMLElement | null) {
-  element?.focus();
-}
+export interface ModalComponent extends FC<ModalProps> {}
 
-export function Modal({ id, children, defaultOpen }: ModalProps) {
+export const focusElement = (element: HTMLElement | null): void => {
+  element?.focus();
+};
+
+export const Modal: ModalComponent = ({ id, children, defaultOpen }) => {
   const defaultOpenRef = useRef(defaultOpen);
   const store = useMemo(
     () => createStore({ open: defaultOpenRef.current ?? false }),
@@ -89,6 +92,6 @@ export function Modal({ id, children, defaultOpen }: ModalProps) {
       </div>
     </div>
   );
-}
+};
 
 Modal.displayName = 'Modal';

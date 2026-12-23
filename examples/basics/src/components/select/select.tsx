@@ -1,4 +1,5 @@
 import {
+  type FC,
   type ReactNode,
   useContext,
   useEffect,
@@ -19,7 +20,7 @@ export interface SelectProps {
   disabled?: boolean | string;
 }
 
-export function Select({ id, name, defaultValue, children, disabled }: SelectProps): ReactNode {
+export const Select: FC<SelectProps> = ({ id, name, defaultValue, children, disabled }) => {
   const { elements } = useContext(BehaviorContext);
 
   const store = useMemo(() => {
@@ -82,6 +83,6 @@ export function Select({ id, name, defaultValue, children, disabled }: SelectPro
       {children}
     </select>
   );
-}
+};
 
 Select.displayName = 'Select';

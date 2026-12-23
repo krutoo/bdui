@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { type FC, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { BehaviorContext, useFormField } from '@krutoo/bdui';
 import { useStableCallback } from '@krutoo/utils/react';
 import { createStore } from '@krutoo/utils/store';
@@ -14,7 +14,7 @@ export interface InputProps {
   disabled?: boolean | string;
 }
 
-export function Input({
+export const Input: FC<InputProps> = ({
   id,
   name,
   defaultValue,
@@ -22,7 +22,7 @@ export function Input({
   disabled,
   minLength,
   maxLength,
-}: InputProps) {
+}) => {
   const { elements } = useContext(BehaviorContext);
 
   const isInvalid = useStableCallback((value: string) => {
@@ -86,6 +86,6 @@ export function Input({
       onChange={handleChange}
     />
   );
-}
+};
 
 Input.displayName = 'Input';

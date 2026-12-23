@@ -1,8 +1,8 @@
-import { type ReactNode } from 'react';
+import type { FC } from 'react';
 import { BehaviorRenderer, type Element } from '@krutoo/bdui';
 import { useQuery } from '@krutoo/utils/react';
 
-export function App(): ReactNode {
+export const App: FC = () => {
   const { data, status } = useQuery({
     query() {
       return fetch('/api/bdui/page?delay=320').then(
@@ -20,4 +20,4 @@ export function App(): ReactNode {
   }
 
   return <BehaviorRenderer tree={data?.ui?.tree} />;
-}
+};

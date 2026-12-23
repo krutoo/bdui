@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 import styles from './layout.m.css';
 
 export interface LayoutProps {
@@ -13,22 +13,28 @@ export interface LayoutAsideProps {
   children?: ReactNode;
 }
 
-export function Layout({ children }: LayoutProps): ReactNode {
-  return <div className={styles.layout}>{children}</div>;
+export interface LayoutComponent extends FC<LayoutProps> {
+  Main: FC<LayoutMainProps>;
+  Aside: FC<LayoutAsideProps>;
 }
+
+export const Layout: LayoutComponent = ({ children }) => {
+  return <div className={styles.layout}>{children}</div>;
+};
 
 Layout.displayName = 'Layout';
-Layout.Main = LayoutMain;
-Layout.Aside = LayoutAside;
 
-export function LayoutMain({ children }: LayoutMainProps): ReactNode {
+export const LayoutMain: FC<LayoutMainProps> = ({ children }) => {
   return <div className={styles.main}>{children}</div>;
-}
+};
 
 LayoutMain.displayName = 'Layout.MainColumn';
 
-export function LayoutAside({ children }: LayoutAsideProps): ReactNode {
+export const LayoutAside: FC<LayoutAsideProps> = ({ children }) => {
   return <div className={styles.aside}>{children}</div>;
-}
+};
 
 LayoutAside.displayName = 'Layout.AsideColumn';
+
+Layout.Main = LayoutMain;
+Layout.Aside = LayoutAside;

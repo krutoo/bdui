@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 
 export interface LinkProps {
   href?: string;
@@ -6,12 +6,12 @@ export interface LinkProps {
   children?: ReactNode;
 }
 
-export function Link({ href, target, children }: LinkProps) {
+export const Link: FC<LinkProps> = ({ href, target, children }) => {
   return (
     <a href={href} target={target}>
       {children}
     </a>
   );
-}
+};
 
 Link.displayName = 'Link';

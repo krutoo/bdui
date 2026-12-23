@@ -1,4 +1,5 @@
 import {
+  type FC,
   type ReactNode,
   createContext,
   useCallback,
@@ -25,12 +26,17 @@ export interface AccordionContentProps {
   children?: ReactNode;
 }
 
+export interface AccordionComponent extends FC<AccordionProps> {
+  Summary: FC<AccordionSummaryProps>;
+  Content: FC<AccordionContentProps>;
+}
+
 const AccordionContext = createContext({
   open: false,
   toggle: (open: boolean): void => void open,
 });
 
-export function Accordion({ id, children }: AccordionProps): ReactNode {
+export const Accordion: AccordionComponent = ({ id, children }) => {
   const { elements } = useContext(BehaviorContext);
   const store = useMemo(() => createStore({ open: false }), []);
   const state = useSyncExternalStore(store.subscribe, store.get, store.get);
@@ -75,13 +81,11 @@ export function Accordion({ id, children }: AccordionProps): ReactNode {
       <div className={styles.root}>{children}</div>
     </AccordionContext>
   );
-}
+};
 
 Accordion.displayName = 'Accordion';
-Accordion.Summary = AccordionSummary;
-Accordion.Content = AccordionContent;
 
-function AccordionSummary({ children }: AccordionSummaryProps): ReactNode {
+export const AccordionSummary: FC<AccordionSummaryProps> = ({ children }) => {
   const { open, toggle } = useContext(AccordionContext);
 
   return (
@@ -90,11 +94,11 @@ function AccordionSummary({ children }: AccordionSummaryProps): ReactNode {
       {open ? <ChevronUp size='1em' /> : <ChevronDown size='1em' />}
     </div>
   );
-}
+};
 
 AccordionSummary.displayName = 'Accordion.Summary';
 
-function AccordionContent({ children }: AccordionContentProps): ReactNode {
+export const AccordionContent: FC<AccordionContentProps> = ({ children }) => {
   const { open } = useContext(AccordionContext);
 
   if (!open) {
@@ -102,6 +106,9 @@ function AccordionContent({ children }: AccordionContentProps): ReactNode {
   }
 
   return <div>{children}</div>;
-}
+};
 
 AccordionContent.displayName = 'Accordion.Content';
+
+Accordion.Summary = AccordionSummary;
+Accordion.Content = AccordionContent;

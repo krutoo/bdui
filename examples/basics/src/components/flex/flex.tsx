@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 
 export interface FlexProps {
   grow?: boolean;
@@ -8,7 +8,7 @@ export interface FlexProps {
   children?: ReactNode;
 }
 
-export function Flex({ grow, direction, gap, justify, children }: FlexProps): ReactNode {
+export const Flex: FC<FlexProps> = ({ grow, direction, gap, justify, children }) => {
   return (
     <div
       style={{
@@ -29,6 +29,6 @@ export function Flex({ grow, direction, gap, justify, children }: FlexProps): Re
       {children}
     </div>
   );
-}
+};
 
 Flex.displayName = 'Flex';
