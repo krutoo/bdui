@@ -17,7 +17,6 @@ import type { StateInsertionProps } from './types.ts';
 export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProps> = ({
   id,
   target,
-  value,
   children,
 }) => {
   const { elements } = useContext(BehaviorContext);
@@ -33,19 +32,15 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
 
     const element = elements.get(target);
 
-    if (element?.type !== 'State' || !element?.store) {
-      return;
-    }
-
-    const params = [...paramPool.items, ...(value ?? [])];
-
-    if (params.length === 0) {
+    if (element?.type !== 'State' || !element?.store || paramPool.items.size === 0) {
       return;
     }
 
     // @todo вынести structuredClone в зависимости
     // @todo UPD вынести в зависимости механизм немутабельного обновления aka `patch(obj, (draft) => { draft.foo = 123 })` (как в immer)
-    element.store.set(fill(structuredClone(element.store.get()), params.map(evaluateParam)));
+    element.store.set(
+      fill(structuredClone(element.store.get()), [...paramPool.items].map(evaluateParam)),
+    );
   });
 
   useEffect(() => {
@@ -64,7 +59,7 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
     return () => {
       elements.delete(id);
     };
-  }, [id, target, value, elements, run]);
+  }, [id, target, elements, run]);
 
   useEffect(() => {
     return registerCommand({ run });

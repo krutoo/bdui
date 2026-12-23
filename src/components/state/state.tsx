@@ -16,7 +16,7 @@ import type { StateComponent } from './types.ts';
  * @param props Props.
  * @returns `ReactNode`.
  */
-export const State: StateComponent = ({ id, init: initialParams, children }) => {
+export const State: StateComponent = ({ id, children }) => {
   const { elements } = useContext(BehaviorContext);
   const evaluateParam = useParamEval();
 
@@ -24,7 +24,6 @@ export const State: StateComponent = ({ id, init: initialParams, children }) => 
 
   const paramPool = useParamPoolRoot();
   const paramPoolRef = useLatestRef(paramPool);
-  const initialParamsRef = useLatestRef(initialParams);
 
   useEffect(() => {
     if (!id) {
@@ -32,12 +31,7 @@ export const State: StateComponent = ({ id, init: initialParams, children }) => 
     }
 
     const init = () => {
-      store.set(
-        fill(
-          undefined,
-          [...paramPoolRef.current.items, ...(initialParamsRef.current ?? [])].map(evaluateParam),
-        ),
-      );
+      store.set(fill(undefined, [...paramPoolRef.current.items].map(evaluateParam)));
     };
 
     init();
@@ -54,7 +48,7 @@ export const State: StateComponent = ({ id, init: initialParams, children }) => 
     return () => {
       elements.delete(id);
     };
-  }, [id, elements, store, paramPoolRef, initialParamsRef, evaluateParam]);
+  }, [id, elements, store, paramPoolRef, evaluateParam]);
 
   return <ParamPoolContext value={paramPool.context}>{children}</ParamPoolContext>;
 };

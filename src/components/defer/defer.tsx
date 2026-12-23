@@ -27,7 +27,6 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
   id,
   resource,
   method,
-  params,
   children,
 }: DeferProps) => {
   const { elements, tasks, dependencies } = useContext(BehaviorContext);
@@ -36,6 +35,7 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
   const { retrieveReplacers } = http;
   const store = useMemo(() => createStore<DeferState>({ status: 'initial', tree: null }), []);
   const state = useSyncExternalStore(store.subscribe, store.get, store.get);
+  const paramPool = useParamPoolRoot();
 
   useEffect(() => {
     if (!id || !resource) {
@@ -50,10 +50,7 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
 
       const request = buildRequest(resource, {
         method,
-        params: [
-          ...([...paramPool.items].map(evaluateParam) as RequestParamDefinition[]),
-          ...(params?.map(evaluateParam) ?? []),
-        ],
+        params: [...paramPool.items].map(evaluateParam) as RequestParamDefinition[],
       });
 
       tasks.enqueue({
@@ -111,9 +108,7 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
     return () => {
       elements.delete(id);
     };
-  }, [id, resource, method, params, elements, tasks, store, retrieveReplacers, evaluateParam]);
-
-  const paramPool = useParamPoolRoot();
+  }, [id, resource, method, paramPool, elements, tasks, store, retrieveReplacers, evaluateParam]);
 
   return (
     <ParamPoolContext value={paramPool.context}>

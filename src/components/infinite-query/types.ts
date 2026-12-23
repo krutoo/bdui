@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import type { RequestParamDefinition } from '#types/http';
 
 export interface InfiniteQueryProps {
   /** Identifier. */
@@ -16,7 +15,4 @@ export interface InfiniteQueryProps {
 
   /** Will be rendered only when expression is truthy. */
   children?: ReactNode;
-
-  /** @deprecated Use `RequestParam` inside instead. */
-  params?: RequestParamDefinition[];
 }

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import type { RequestParamDefinition } from '#types/http';
 
 export interface DeferProps {
   /** Identifier. */
@@ -10,12 +9,6 @@ export interface DeferProps {
 
   /** Request method. */
   method?: string;
-
-  /**
-   * Request params.
-   * @deprecated Use `RequestParam` inside instead.
-   */
-  params?: RequestParamDefinition[];
 
   /**
    * RequestParam expects here to configure request.

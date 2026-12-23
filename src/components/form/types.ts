@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import type { RequestParamDefinition } from '#types/http';
 
 export interface FormProps {
   /** Identifier. */
@@ -19,10 +18,4 @@ export interface FormProps {
 
   /** Id of runnable element (command) to run after response failure. */
   onSubmitFail?: string;
-
-  /**
-   * Extra params for request.
-   * @deprecated Use `RequestParam` inside instead.
-   */
-  params?: RequestParamDefinition[];
 }

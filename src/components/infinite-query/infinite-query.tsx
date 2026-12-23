@@ -37,7 +37,7 @@ function getDefaultState(): InfiniteQueryState {
 }
 
 export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> = props => {
-  const { id, resource, method, params, hasNextPage, children } = props;
+  const { id, resource, method, hasNextPage, children } = props;
   const { elements, dependencies } = useContext(BehaviorContext);
   const { http } = dependencies;
   const { client } = http;
@@ -76,11 +76,7 @@ export const InfiniteQuery: CoreComponent<'InfiniteQuery', InfiniteQueryProps> =
       try {
         const request = buildRequest(resource, {
           method,
-          params: [
-            //
-            ...([...paramPool.items].map(evaluateParam) as RequestParamDefinition[]),
-            ...(params?.map(evaluateParam) ?? []),
-          ],
+          params: [...paramPool.items].map(evaluateParam) as RequestParamDefinition[],
         });
 
         const response = await client.fetch(request);

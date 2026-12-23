@@ -38,7 +38,6 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
   id,
   method,
   resource,
-  params,
   children,
 }: QueryProps) => {
   const { elements, dependencies } = useContext(BehaviorContext);
@@ -77,11 +76,7 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
     try {
       const request = buildRequest(resource, {
         method,
-        params: [
-          //
-          ...([...paramPool.items].map(evaluateParam) as RequestParamDefinition[]),
-          ...(params?.map(evaluateParam) ?? []),
-        ],
+        params: [...paramPool.items].map(evaluateParam) as RequestParamDefinition[],
       });
 
       const response = await client.fetch(request, { signal });

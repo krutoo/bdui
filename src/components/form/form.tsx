@@ -54,7 +54,7 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
   });
 
   const submit = useStableCallback(async () => {
-    const { resource, method, params } = propsRef.current;
+    const { resource, method } = propsRef.current;
 
     if (!resource || store.get().status === 'pending') {
       return;
@@ -79,8 +79,6 @@ export const Form: CoreComponent<'Form', FormProps> = props => {
           })),
 
           ...([...paramPool.items].map(evaluateParam) as RequestParamDefinition[]),
-
-          ...(params?.map(evaluateParam) ?? []),
         ],
       });
 
