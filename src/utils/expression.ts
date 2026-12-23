@@ -20,37 +20,37 @@ export function createEvaluateBuiltins(elements: ElementRegistry): Record<string
       return value?.[value.length - 1];
     },
 
-    concat: (...rest: unknown[]) => {
+    concat(...rest: unknown[]) {
       return rest.join('');
     },
 
     // state:
-    stateOf: (targetId: string) => {
+    stateOf(targetId: string) {
       return getState(targetId);
     },
 
-    valueOf: (targetId: string) => {
+    valueOf(targetId: string) {
       return getState<{ value?: string }>(targetId)?.value;
     },
 
-    dataOf: (targetId: string) => {
+    dataOf(targetId: string) {
       return getState<{ data: unknown }>(targetId)?.data;
     },
 
-    statusOf: (targetId: string) => {
+    statusOf(targetId: string) {
       return getState<{ status?: unknown }>(targetId)?.status;
     },
 
     // status:
-    isPending: (targetId: string) => {
+    isPending(targetId: string) {
       return getState<{ status?: unknown }>(targetId)?.status === 'pending';
     },
 
-    isSuccessful: (targetId: string) => {
+    isSuccessful(targetId: string) {
       return getState<{ status?: unknown }>(targetId)?.status === 'success';
     },
 
-    isFailed: (targetId: string) => {
+    isFailed(targetId: string) {
       return getState<{ status?: unknown }>(targetId)?.status === 'failure';
     },
   };

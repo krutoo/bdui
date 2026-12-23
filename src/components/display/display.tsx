@@ -33,6 +33,8 @@ export const Display: CoreComponent<'Display', DisplayProps> = ({ of: expression
     return events.anyStateChanged.subscribe(sync);
   }, [events, evaluate, expression]);
 
+  // @todo тут как будто не будет работать в React Native например
+  // и в целом это единственный не headless компонент сейчас
   return content;
 };
 
