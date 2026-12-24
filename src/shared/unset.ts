@@ -23,7 +23,7 @@ export function unset<T>(target: T, path: string): T {
   for (let i = 0; i < pathArray?.length - 1; i++) {
     const key = pathArray[i]!;
 
-    current = isArrayNotationKey(key) ? current[parseInt(key.slice(1, -1))] : current[key];
+    current = isArrayNotationKey(key) ? current[indexFromArrayKey(key)] : current[key];
   }
 
   const lastKey = pathArray[pathArray.length - 1]!;
