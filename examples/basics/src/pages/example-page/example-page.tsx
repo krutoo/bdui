@@ -43,11 +43,11 @@ export function ExamplePage(): ReactNode {
             Count is <Display of='{{ stateOf("counter") }}' />
           </Paragraph>
 
-          <State.Insertion id='counter_inc' target='counter'>
+          <State.Insertion id='counter_inc' for='counter'>
             <Param type='int' value='{{ stateOf("counter") + 1 }}' />
           </State.Insertion>
 
-          <State.Insertion id='counter_dec' target='counter'>
+          <State.Insertion id='counter_dec' for='counter'>
             <Param type='int' value='{{ stateOf("counter") - 1 }}' />
           </State.Insertion>
 
@@ -151,8 +151,8 @@ export function ExamplePage(): ReactNode {
               <Condition if='{{ stateOf("dynamic_form").length > 1 }}'>
                 <State.Removal
                   id='{{ concat("dynamic_form/remove_item:", $i) }}'
-                  target='dynamic_form'
-                  from='{{ concat("[", $i, "]") }}'
+                  for='dynamic_form'
+                  path='{{ concat("[", $i, "]") }}'
                 />
                 <Button command='run' commandFor='{{ concat("dynamic_form/remove_item:", $i) }}'>
                   Remove
@@ -163,7 +163,7 @@ export function ExamplePage(): ReactNode {
 
           <Flex gap='8px'>
             <Condition if='{{ stateOf("dynamic_form").length < 5 }}'>
-              <State.Insertion id='dynamic_form/add_item' target='dynamic_form'>
+              <State.Insertion id='dynamic_form/add_item' for='dynamic_form'>
                 <Param
                   path='{{ concat("[", stateOf("dynamic_form").length, "]", ".id") }}'
                   value='{{ concat("new_field", random()) }}'
