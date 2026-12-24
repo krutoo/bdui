@@ -19,9 +19,7 @@ import type { StateComponent } from './types.ts';
 export const State: StateComponent = ({ id, children }) => {
   const { elements } = useContext(BehaviorContext);
   const evaluateParam = useParamEval();
-
   const store = useMemo(() => createStore(undefined), []);
-
   const paramPool = useParamPoolRoot();
   const paramPoolRef = useLatestRef(paramPool);
 

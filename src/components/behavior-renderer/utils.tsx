@@ -1,4 +1,4 @@
-import { type ComponentType, type Key, type ReactNode, createElement } from 'react';
+import { type ComponentType, type Key, type ReactElement, createElement } from 'react';
 import type { Element, Primitive } from '#types/dto';
 import { isExpressionNotation } from '../../hooks/use-evaluate.ts';
 import type { CoreComponent } from '../../types/core.ts';
@@ -9,13 +9,13 @@ import { ExpressionInterceptor } from '../expression-interceptor/mod.ts';
  * @param components Component map.
  * @param element Element.
  * @param key React key.
- * @returns `ReactNode`.
+ * @returns `ReactElement` or primitive.
  */
 export function toReactNode(
   components: Record<string, ComponentType | undefined>,
   element: Element | Primitive,
   key?: Key,
-): ReactNode {
+): ReactElement | Primitive {
   if (!element) {
     return null;
   }
@@ -68,10 +68,12 @@ export function toReactNode(
 
   return createElement(
     Component,
-    {
-      key,
-      ...(element.props ?? {}),
-    },
+    key !== undefined
+      ? {
+          key,
+          ...element.props,
+        }
+      : element.props,
     element.children?.map((item, index) => toReactNode(components, item, index)),
   );
 }
