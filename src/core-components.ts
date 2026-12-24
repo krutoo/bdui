@@ -12,11 +12,11 @@ import { RequestParam } from './components/request-param/mod.ts';
 import { State } from './components/state/mod.ts';
 import { Wait } from './components/wait/mod.ts';
 
-export interface CoreComponentsMap {
+export interface ComponentMap {
   [key: string]: ComponentType<Record<string, unknown>> | undefined;
 }
 
-export const CoreComponents: CoreComponentsMap = {
+export const CoreComponents: ComponentMap = {
   Fragment,
   [Command.displayName]: Command,
   [Command.Sequence.displayName]: Command.Sequence,
