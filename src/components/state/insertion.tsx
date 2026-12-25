@@ -22,7 +22,6 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
   const { elements } = useContext(BehaviorContext);
   const { registerCommand } = useContext(CommandSequenceContext);
   const evaluateParam = useParamEval();
-
   const paramPool = useParamPoolRoot();
 
   const run = useStableCallback(() => {

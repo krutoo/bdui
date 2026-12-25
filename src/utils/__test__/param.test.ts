@@ -33,4 +33,40 @@ describe('fill', () => {
       ]),
     );
   });
+
+  test('work correctly with initial value', () => {
+    const input = {
+      user: {
+        name: 'Jason',
+      },
+      meta: {
+        hash: 'foobar',
+      },
+    };
+
+    const expected = {
+      user: {
+        name: 'Jason',
+        age: 32,
+      },
+      meta: {
+        hash: 'baz',
+      },
+    };
+
+    const result = fill(input, [
+      {
+        key: 'user.age',
+        value: '32',
+        type: 'int',
+      },
+      {
+        key: 'meta.hash',
+        value: 'baz',
+      },
+    ]);
+
+    assert.equal(input, result);
+    assert.deepEqual(expected, result);
+  });
 });

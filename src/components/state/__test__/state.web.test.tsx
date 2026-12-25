@@ -146,3 +146,145 @@ describe('State', () => {
     });
   });
 });
+
+describe('State.Insertion', () => {
+  test('should correctly add param', () => {
+    const contextRef = createRef<BehaviorContextValue>();
+
+    render(
+      <BehaviorProvider>
+        <State id='state'>
+          <Param path='foo' value='12' type='int' />
+          <Param path='bar' value='34' type='int' />
+        </State>
+        <State.Insertion id='set_baz' for='state'>
+          <Param path='baz' value='56' type='int' />
+        </State.Insertion>
+        <ContextCapture ref={contextRef} />
+      </BehaviorProvider>,
+    );
+
+    const context = contextRef.current;
+
+    assert.deepEqual(context?.elements.get('state')?.store?.get(), {
+      foo: 12,
+      bar: 34,
+    });
+
+    // run insertion
+    context?.elements.get('set_baz')?.commands.run?.();
+
+    assert.deepEqual(context?.elements.get('state')?.store?.get(), {
+      foo: 12,
+      bar: 34,
+      baz: 56,
+    });
+
+    // run reset
+    context?.elements.get('state')?.commands.reset?.();
+
+    assert.deepEqual(context?.elements.get('state')?.store?.get(), {
+      foo: 12,
+      bar: 34,
+    });
+  });
+
+  test('should correctly replace primitive state', () => {
+    const contextRef = createRef<BehaviorContextValue>();
+
+    render(
+      <BehaviorProvider>
+        <State id='state'>
+          <Param value='Hello' />
+        </State>
+        <State.Insertion id='set_world' for='state'>
+          <Param value='World' />
+        </State.Insertion>
+        <ContextCapture ref={contextRef} />
+      </BehaviorProvider>,
+    );
+
+    const context = contextRef.current;
+
+    assert.equal(context?.elements.get('state')?.store?.get(), 'Hello');
+
+    // run insertion
+    context?.elements.get('set_world')?.commands.run?.();
+
+    assert.equal(context?.elements.get('state')?.store?.get(), 'World');
+  });
+});
+
+describe('State.Removal', () => {
+  test('should correctly remove object property', () => {
+    const contextRef = createRef<BehaviorContextValue>();
+
+    render(
+      <BehaviorProvider>
+        <State id='state'>
+          <Param path='user.name' value='Jack' />
+          <Param path='user.age' value='24' type='int' />
+        </State>
+        <State.Removal id='remove_name' for='state' path='user.name' />
+        <ContextCapture ref={contextRef} />
+      </BehaviorProvider>,
+    );
+
+    const context = contextRef.current;
+
+    assert.deepEqual(context?.elements.get('state')?.store?.get(), {
+      user: {
+        name: 'Jack',
+        age: 24,
+      },
+    });
+
+    // run removal
+    context?.elements.get('remove_name')?.commands.run?.();
+
+    assert.deepEqual(context?.elements.get('state')?.store?.get(), {
+      user: {
+        age: 24,
+      },
+    });
+  });
+
+  test('should correctly remove array item', () => {
+    const contextRef = createRef<BehaviorContextValue>();
+
+    render(
+      <BehaviorProvider>
+        <State id='state'>
+          <Param path='user.name' value='Jack' />
+          <Param path='user.age' value='24' type='int' />
+          <Param path='user.permissions[0]' value='create' />
+          <Param path='user.permissions[1]' value='delete' />
+          <Param path='user.permissions[2]' value='update' />
+        </State>
+        <State.Removal id='remove_permission' for='state' path='user.permissions[1]' />
+        <ContextCapture ref={contextRef} />
+      </BehaviorProvider>,
+    );
+
+    const context = contextRef.current;
+
+    assert.deepEqual(context?.elements.get('state')?.store?.get(), {
+      user: {
+        name: 'Jack',
+        age: 24,
+        permissions: ['create', 'delete', 'update'],
+      },
+    });
+
+    // run removal
+    context?.elements.get('remove_permission')?.commands.run?.();
+
+    assert.deepEqual(context?.elements.get('state')?.store?.get(), {
+      user: {
+        name: 'Jack',
+        age: 24,
+        permissions: ['create', 'update'],
+      },
+    });
+  });
+});

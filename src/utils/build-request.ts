@@ -22,7 +22,7 @@ export function buildRequest(
 
   if (params) {
     for (const item of params) {
-      if (!item.value) {
+      if (item.value === null || item.value === undefined) {
         continue;
       }
 

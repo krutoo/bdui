@@ -1,38 +1,65 @@
-import { indexFromArrayKey, isArrayNotationKey, keyToPath } from './set.ts';
+import { isObject } from '@krutoo/utils';
+import { isIndex, isKey, stringToPath } from './set.ts';
+
+/** Custom unset implementation options. */
+export interface UnsetOptions {
+  /**
+   * When true, `.splice` instead `delete` will be used for arrays.
+   */
+  noArraySpares?: boolean;
+}
+
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 /**
- * Removes value from object/array. Mutates given object.
- * @param target Target value to remove from.
- * @param path Path.
- * @returns Target value.
+ * Deletes value from given object by given path. Mutates given object.
+ * Works like unset from lodash.
+ * @param object Object to mutate.
+ * @param path Path like `foo` or `foo.bar` or `foo[1].bar` or `foo["bar"].baz`.
+ * @param options Options.
+ * @returns True if values is deleted, false otherwise.
  */
-export function unset<T>(target: T, path: string): T {
-  if (!target) {
-    return target;
+export function unset<T>(object: T, path: string, options?: UnsetOptions): boolean {
+  if (!isObject(object)) {
+    return true;
   }
 
-  const pathArray = keyToPath(path);
+  const keys = isKey(path, object) ? [path] : stringToPath(path);
 
-  if (!pathArray) {
-    return target;
+  if (keys.some(key => UNSAFE_KEYS.has(key))) {
+    return false;
   }
+
+  const lastIndex = keys.length - 1;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let current: any = target;
+  let current: any = object;
 
-  for (let i = 0; i < pathArray?.length - 1; i++) {
-    const key = pathArray[i]!;
+  for (let i = 0; i < lastIndex; i++) {
+    current = current[keys[i]!];
 
-    current = isArrayNotationKey(key) ? current[indexFromArrayKey(key)] : current[key];
+    if (!isObject(current)) {
+      return true;
+    }
   }
 
-  const lastKey = pathArray[pathArray.length - 1]!;
+  const lastKey = keys[lastIndex]!;
 
-  if (isArrayNotationKey(lastKey) && Array.isArray(current)) {
-    current.splice(indexFromArrayKey(lastKey), 1);
-  } else {
-    delete current[lastKey];
+  if (options?.noArraySpares) {
+    if (Array.isArray(current) && isIndex(lastKey)) {
+      const index = Number(lastKey);
+
+      if (index < current.length) {
+        current.splice(index, 1);
+      }
+
+      return true;
+    }
   }
 
-  return target;
+  try {
+    return delete current[lastKey];
+  } catch {
+    return false;
+  }
 }

@@ -1,78 +1,112 @@
-/**
- * Splits key to path array.
- * @param key Key.
- * @returns Parts array.
- */
-export function keyToPath(key: string): null | string[] {
-  return key.match(/[a-zA-Z_$][a-zA-Z0-9_$]*|\[\d+\]/g);
-}
+import { isObject } from '@krutoo/utils';
+
+export const reIsDeepProp: RegExp = /\.|\[(?:[^[\]]*|(["'])(?:(?!\1)[^\\]|\\.)*?\1)\]/;
+export const reIsPlainProp: RegExp = /^\w*$/;
+export const rePropName: RegExp =
+  /[^.[\]]+|\[(?:(-?\d+(?:\.\d+)?)|(["'])((?:(?!\2)[^\\]|\\.)*?)\2)\]|(?=(?:\.|\[\])(?:\.|\[\]|$))/g;
+export const reEscapeChar: RegExp = /\\(\\)?/g;
+export const reIsUint: RegExp = /^(?:0|[1-9]\d*)$/;
 
 /**
- * Checks that key part is in array notation.
- * @param key Key.
- * @returns True if key is in array notation, false otherwise.
+ * Sets value to given object by given path. Mutates given object.
+ * Works like unset from lodash.
+ * @param object Object to mutate.
+ * @param path Path like `foo` or `foo.bar` or `foo[1].bar` or `foo["bar"].baz`.
+ * @param value Value to set into object.
+ * @returns Given object.
  */
-export function isArrayNotationKey(key: string): boolean {
-  return key[0] === '[' && key[key.length - 1] === ']';
-}
-
-/**
- * Parses index from key in array key notation.
- * @param key Key.
- * @returns Index.
- */
-export function indexFromArrayKey(key: string): number {
-  return parseInt(key.slice(1, -1), 10);
-}
-
-/**
- * Sets the value at path of object. If a portion of path doesn't exist, it's created. Arrays are created for missing index properties while objects are created for all other missing properties.
- * @param target Target to set in.
- * @param path Path to set.
- * @param value Value to set.
- * @returns Target object or new created object if target is nullish.
- */
-export function set<T, V>(target: T, path: string, value: V): T {
-  let result: T = target;
-  const pathArray = keyToPath(path);
-
-  if (!result) {
-    const firstKey = pathArray?.[0];
-
-    result = (firstKey && isArrayNotationKey(firstKey) ? [] : {}) as T;
+export function set<T, V>(object: T, path: string, value: V): T {
+  if (!isObject(object) || typeof path !== 'string') {
+    return object;
   }
 
-  if (!pathArray) {
-    return result;
-  }
+  const keys = isKey(path, object) ? [path] : stringToPath(path);
+
+  const lastIndex = keys.length - 1;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let current: any = result;
+  let current: any = object;
 
-  for (let i = 0; i < pathArray.length - 1; i++) {
-    let item: string | number = pathArray[i]!;
+  for (let i = 0; i <= lastIndex; i++) {
+    const key = keys[i]!;
 
-    if (isArrayNotationKey(item)) {
-      item = indexFromArrayKey(item);
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+      return object;
     }
 
-    const nextItem = pathArray[i + 1]!;
-    const isNextKeyArray = isArrayNotationKey(nextItem);
+    if (i === lastIndex) {
+      current[key] = value;
+    } else {
+      const nextKey = keys[i + 1]!;
+      const existing = current[key];
 
-    if (current[item] === undefined) {
-      current[item] = isNextKeyArray ? [] : {};
+      if (!isObject(existing)) {
+        current[key] = isIndex(nextKey) ? [] : {};
+      }
+      current = current[key];
+    }
+  }
+
+  return object;
+}
+
+/**
+ * Returns path array by given path string.
+ * @param string Path like `foo` or `foo.bar` or `foo[1].bar` or `foo["bar"].baz`.
+ * @returns Path array.
+ */
+export function stringToPath(string: string): string[] {
+  const result = [];
+
+  if (string.charCodeAt(0) === 46 /* . */) {
+    result.push('');
+  }
+
+  string.replace(rePropName, (match, number, quote, subString) => {
+    let key = match;
+
+    if (quote) {
+      key = subString.replace(reEscapeChar, '$1');
+    } else if (number) {
+      key = number.trim();
     }
 
-    current = current[item];
-  }
+    result.push(key);
 
-  let lastItem: string | number = pathArray[pathArray.length - 1]!;
-
-  if (isArrayNotationKey(lastItem)) {
-    lastItem = indexFromArrayKey(lastItem);
-  }
-
-  current[lastItem] = value;
+    return match;
+  });
 
   return result;
+}
+
+/**
+ * Checks that given string can be used as path in given object.
+ * @param key String.
+ * @param object Object.
+ * @returns True if value is plain property name or object has property with name that equals to value.
+ */
+export function isKey(key: string, object: unknown): boolean {
+  if (typeof key === 'number') {
+    return true;
+  }
+
+  if (reIsPlainProp.test(key) || !reIsDeepProp.test(key)) {
+    return true;
+  }
+
+  const isNonNullable = object !== null && object !== undefined;
+
+  return (
+    (isNonNullable && Object(object).hasOwnProperty.call(object, key)) ||
+    (isNonNullable && key in Object(object))
+  );
+}
+
+/**
+ * Checks that given key is index-like.
+ * @param key Key.
+ * @returns True if is index-like, false otherwise.
+ */
+export function isIndex(key: string): boolean {
+  return reIsUint.test(key);
 }

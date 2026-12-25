@@ -32,7 +32,11 @@ export const StateRemoval: CoreComponent<'State.Removal', StateRemovalProps> = (
 
     // @todo вынести structuredClone в зависимости
     // @todo UPD вынести в зависимости механизм немутабельного обновления aka `patch(obj, (draft) => { draft.foo = 123 })` (как в immer)
-    element.store.set(unset(structuredClone(element.store.get()), path));
+    const nextState = structuredClone(element.store.get());
+
+    unset(nextState, path, { noArraySpares: true });
+
+    element.store.set(nextState);
   });
 
   useEffect(() => {

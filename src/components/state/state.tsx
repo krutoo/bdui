@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo } from 'react';
-import { useLatestRef } from '@krutoo/utils/react';
+import { useStableCallback } from '@krutoo/utils/react';
 import { createStore } from '@krutoo/utils/store';
 import { BehaviorContext } from '../../context/behavior.ts';
 import { ParamPoolContext } from '../../context/param.ts';
@@ -21,16 +21,16 @@ export const State: StateComponent = ({ id, children }) => {
   const evaluateParam = useParamEval();
   const store = useMemo(() => createStore(undefined), []);
   const paramPool = useParamPoolRoot();
-  const paramPoolRef = useLatestRef(paramPool);
+
+  const init = useStableCallback(() => {
+    // @todo решить как правильно: сначала все выражения а потом применение или выражение+применение последовательно
+    store.set(fill(undefined, [...paramPool.items].map(evaluateParam)));
+  });
 
   useEffect(() => {
     if (!id) {
       return;
     }
-
-    const init = () => {
-      store.set(fill(undefined, [...paramPoolRef.current.items].map(evaluateParam)));
-    };
 
     init();
 
@@ -46,7 +46,7 @@ export const State: StateComponent = ({ id, children }) => {
     return () => {
       elements.delete(id);
     };
-  }, [id, elements, store, paramPoolRef, evaluateParam]);
+  }, [id, elements, store, init]);
 
   return <ParamPoolContext value={paramPool.context}>{children}</ParamPoolContext>;
 };
