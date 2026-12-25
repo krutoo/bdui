@@ -287,7 +287,7 @@ export function ExamplePage(): ReactNode {
         </Flex>
 
         <Command.Sequence id='handle_submit_done'>
-          <Command type='flush' for='status_info' />
+          <Command type='reset' for='status_info' />
           <Command type='close' for='status_modal' />
         </Command.Sequence>
       </Modal>
