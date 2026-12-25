@@ -93,7 +93,8 @@ To make it work, your backend should return **element tree**, for example like t
 }
 ```
 
-Yes, it looks **almost** exactly like Virtual DOM tree from React/Preact. But this is JSON, so there is no functions or any other JS values that cannot be serialized.
+Yes, it looks **almost** exactly like Virtual DOM tree from React/Preact.
+But this is JSON, so there is no functions or any other JS values that cannot be serialized.
 
 All elements implements basic `Element` interface:
 
@@ -112,6 +113,27 @@ interface Element {
 }
 ```
 
+---
+
+Same example as previous in JSX will be look like this:
+
+```tsx
+<Fragment>
+  <Heading level='2'>Some document</Heading>
+  <Button command='open' commandFor='my_modal'>
+    Show modal
+  </Button>
+  <Modal>
+    <Heading level='3'>This is modal</Heading>
+    <Button command='close' commandFor='my_modal'>
+      Got it
+    </Button>
+  </Modal>
+</Fragment>
+```
+
+JSX is more compat here so next examples will use JSX instead JSON.
+
 ## Core components
 
 Core components includes some useful entities that allows you to declare dynamic UI with complex logic.
@@ -123,7 +145,8 @@ Here is overview.
 
 It is just like **invoker commands** in HTML but with some extra features.
 
-To explain how to use commands, lets define some custom components to see how it works. For example lets create `Button` and `Modal`, using SDK for React.
+To explain how to use commands, lets define some custom components to see how it works.
+For example lets create `Button` and `Modal`, using SDK for React.
 
 Start from `Button`:
 
@@ -197,13 +220,42 @@ function App() {
 }
 ```
 
-As you can see, button receives string in `onClick` prop. This string is an identifier and button tries to find element with this id in registry and then call `run` method on found element. This element is our command.
+As you can see, button receives string in `onClick` prop. This string is an identifier and button tries
+to find element with this id in registry and then call `run` method on found element. This element is our command.
 
-Command always has a `run` method so next it does almost same operation under the hood and calls `open` method on found modal element. So it works and modal opened!
+Command always has a `run` method so next it does almost same operation under the hood
+and calls `open` method on found modal element. So it works and modal opened!
 
-Note that it is just an example and for simplicity you can rewrite `Button` for declaring command type and command target directly in `Button` props.
+Note that it is just an example and for simplicity you can rewrite `Button`
+for declaring command type and command target directly in `Button` props.
 
-WIP docs about `Command.Sequence`
+Supported `Command` commands:
+
+- `run` - run this command
+
+### `Command.Sequence`
+
+Element `Command.Sequence` allows you to declare a bunch of commands that will run sequently:
+
+```tsx
+import { Command, Wait } from '@krutoo/bdui';
+import { Notification } from '#components';
+
+const markup = (
+  <Command.Sequence id='handle_form_submit'>
+    <Wait timeout='3000' />
+    <Command for='my_modal' type='close' />
+  </Command.Sequence>
+);
+```
+
+This example shows that when we run `handle_form_submit` command, `my_modal` was closed after 3 seconds.
+
+Supported `Command.Sequence` commands:
+
+- `run` - run this sequence
+- `restart` - run this sequence, active runs will be interrupted
+- `interrupt` - active runs will be interrupted
 
 ### `Condition`
 
@@ -235,7 +287,8 @@ Also there is some builtin functions:
 
 ### `Defer`
 
-`Defer` allows you to declare tree part that should be fetched after mount. It will render children until response is done. Think about `Defer` as an `img` but instead image file it will load and render markup.
+`Defer` allows you to declare tree part that should be fetched after mount.
+Think about `Defer` as an `img` in HTML but instead image file it will load and render markup.
 
 ```tsx
 import { Condition, Defer } from '@krutoo/bdui';
@@ -252,11 +305,13 @@ const markup = (
 );
 ```
 
-It runs HTTP requests and trying to get BDUI structures from response. You can control how to get BDUI from responses by `http.retrieveReplacers` option of provider.
+It runs HTTP requests and trying to get BDUI structures from response. You can control
+how to get BDUI from responses by `http.retrieveReplacers` option of provider.
 
 Supported `Defer` commands:
 
 - `invalidate` - triggers refetch.
+- `reset` - flushes loaded tree and triggers refetch.
 
 ### `Form`
 
@@ -325,7 +380,8 @@ Supported `Query` commands:
 
 ### `Each`
 
-`Each` allows you to render markup for each item of array. For example if your query returns array you can render markup for each item:
+`Each` allows you to render markup for each item of iterable collection.
+For example if your Query stores an array, you can render markup for each item:
 
 ```tsx
 import { Display, Each, Query } from '@krutoo/bdui';
@@ -395,6 +451,12 @@ Supported `State.Insertion` commands:
 Supported `State.Removal` commands:
 
 - `run` - apply removal.
+
+## Core component philosophy
+
+- no non-primitive props (according to XML/HTML)
+- expressions is only for getting some data, not for any mutations
+- commands is for mutating some state
 
 ## Q&A
 

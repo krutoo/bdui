@@ -53,9 +53,13 @@ export const CommandSequence: CoreComponent<'Command.Sequence', CommandSequenceP
       }
     };
 
-    const restart = () => {
+    const interrupt = () => {
       runs.forEach(item => item.controller.abort());
       runs.clear();
+    };
+
+    const restart = () => {
+      interrupt();
       run();
     };
 
@@ -65,6 +69,7 @@ export const CommandSequence: CoreComponent<'Command.Sequence', CommandSequenceP
       commands: {
         run,
         restart,
+        interrupt,
       },
     });
 

@@ -87,7 +87,7 @@ export const Defer: CoreComponent<'Defer', DeferProps> = ({
         invalidate() {
           query();
         },
-        flush() {
+        reset() {
           query({ flush: true });
         },
 
