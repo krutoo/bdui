@@ -9,7 +9,7 @@ export const reIsUint: RegExp = /^(?:0|[1-9]\d*)$/;
 
 /**
  * Sets value to given object by given path. Mutates given object.
- * Works like unset from lodash.
+ * Works like set from lodash.
  * @param object Object to mutate.
  * @param path Path like `foo` or `foo.bar` or `foo[1].bar` or `foo["bar"].baz`.
  * @param value Value to set into object.

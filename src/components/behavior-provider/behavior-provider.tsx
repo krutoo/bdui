@@ -23,7 +23,11 @@ const defaults = {
  * @returns `ReactNode`.
  */
 export const BehaviorProvider: FC<BehaviorProviderProps> = props => {
-  const { children, components, http, expressions } = props;
+  const { children, components, http, expressions, immutability } = props;
+
+  const patch = useMemo(() => {
+    return immutability?.patch ?? ((state, recipe) => recipe(structuredClone(state)));
+  }, [immutability?.patch]);
 
   const client = useMemo(() => {
     return http?.client ?? createFetchHttpClient();
@@ -53,8 +57,11 @@ export const BehaviorProvider: FC<BehaviorProviderProps> = props => {
         client,
         retrieveReplacers,
       },
+      immutability: {
+        patch,
+      },
     };
-  }, [client, retrieveReplacers]);
+  }, [client, retrieveReplacers, patch]);
 
   const evalBuiltins = useMemo(() => {
     return ScopeStack.fromObjects(createEvaluateBuiltins(elements));

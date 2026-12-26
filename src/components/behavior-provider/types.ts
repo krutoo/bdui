@@ -40,4 +40,8 @@ export interface BehaviorProviderProps {
      */
     scope?: EvaluateScope;
   };
+
+  immutability?: {
+    patch?: <T>(value: T, recipe: (draft: T) => T) => T;
+  };
 }

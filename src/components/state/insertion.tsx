@@ -19,7 +19,8 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
   for: targetId,
   children,
 }) => {
-  const { elements } = useContext(BehaviorContext);
+  const { elements, dependencies } = useContext(BehaviorContext);
+  const { patch } = dependencies.immutability;
   const { registerCommand } = useContext(CommandSequenceContext);
   const evaluateParam = useParamEval();
   const paramPool = useParamPoolRoot();
@@ -35,11 +36,11 @@ export const StateInsertion: CoreComponent<'State.Insertion', StateInsertionProp
       return;
     }
 
-    // @todo вынести structuredClone в зависимости
-    // @todo UPD вынести в зависимости механизм немутабельного обновления aka `patch(obj, (draft) => { draft.foo = 123 })` (как в immer)
-    element.store.set(
-      fill(structuredClone(element.store.get()), [...paramPool.items].map(evaluateParam)),
-    );
+    const nextState = patch(element.store.get(), draft => {
+      return fill(draft, [...paramPool.items].map(evaluateParam));
+    });
+
+    element.store.set(nextState);
   });
 
   useEffect(() => {

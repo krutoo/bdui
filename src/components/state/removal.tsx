@@ -16,7 +16,8 @@ export const StateRemoval: CoreComponent<'State.Removal', StateRemovalProps> = (
   for: targetId,
   path,
 }) => {
-  const { elements } = useContext(BehaviorContext);
+  const { elements, dependencies } = useContext(BehaviorContext);
+  const { patch } = dependencies.immutability;
   const { registerCommand } = useContext(CommandSequenceContext);
 
   const run = useStableCallback(() => {
@@ -30,11 +31,11 @@ export const StateRemoval: CoreComponent<'State.Removal', StateRemovalProps> = (
       return;
     }
 
-    // @todo вынести structuredClone в зависимости
-    // @todo UPD вынести в зависимости механизм немутабельного обновления aka `patch(obj, (draft) => { draft.foo = 123 })` (как в immer)
-    const nextState = structuredClone(element.store.get());
+    const nextState = patch(element.store.get(), draft => {
+      unset(draft, path, { noArraySpares: true });
 
-    unset(nextState, path, { noArraySpares: true });
+      return draft;
+    });
 
     element.store.set(nextState);
   });

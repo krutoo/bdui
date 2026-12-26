@@ -12,6 +12,7 @@ export interface InputProps {
   minLength?: string;
   maxLength?: string;
   disabled?: boolean | string;
+  onChange?: string;
 }
 
 export const Input: FC<InputProps> = ({
@@ -22,6 +23,7 @@ export const Input: FC<InputProps> = ({
   disabled,
   minLength,
   maxLength,
+  onChange,
 }) => {
   const { elements } = useContext(BehaviorContext);
 
@@ -48,6 +50,10 @@ export const Input: FC<InputProps> = ({
       value: event.target.value,
       invalid: isInvalid(event.target.value),
     });
+
+    if (onChange) {
+      elements.get(onChange)?.commands.run?.();
+    }
   });
 
   useFormField({

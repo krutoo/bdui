@@ -28,6 +28,9 @@ export interface CoreEvents {
 }
 
 export interface CoreDependencies {
+  readonly immutability: {
+    patch: <T>(value: T, recipe: (draft: T) => T) => T;
+  };
   readonly http: {
     readonly client: HttpClient;
     readonly retrieveReplacers: ResponseReplacersRetriever;

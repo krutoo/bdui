@@ -43,6 +43,9 @@ export const BehaviorContext: Context<BehaviorContextValue> = createContext<Beha
       client: stubHttpClient,
       retrieveReplacers: () => [],
     },
+    immutability: {
+      patch: (state, recipe) => recipe(structuredClone(state)),
+    },
   },
 });
 
