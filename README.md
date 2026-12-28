@@ -123,7 +123,7 @@ Same example as previous in JSX will be look like this:
   <Button command='open' commandFor='my_modal'>
     Show modal
   </Button>
-  <Modal>
+  <Modal id='my_modal'>
     <Heading level='3'>This is modal</Heading>
     <Button command='close' commandFor='my_modal'>
       Got it
@@ -318,16 +318,27 @@ Supported `Defer` commands:
 `Form` works almost like HTML forms:
 
 ```tsx
-import { Form } from '@krutoo/bdui';
+import { Form, RequestParam } from '@krutoo/bdui';
 import { Button, TextField } from '#components';
 
 const markup = (
-  <Form resource='/api/comments' method='POST'>
+  <Form id='my_form' resource='/api/comments' method='POST'>
+    <RequestParam in='header' path='X-Version' value='1.1.3' />
+    <RequestParam in='query' path='meta.extra' value='foobar' />
+
+    <TextField name='name' placeholder='Your name' />
     <TextField name='comment' placeholder='Say something...' />
-    <Button>Submit</Button>
+
+    <Button command='submit' commandFor='my_form'>
+      Submit
+    </Button>
   </Form>
 );
 ```
+
+Fields with defined `name` will added to request.
+
+`RequestParam` used here allows to add extra params to headers/query/body of request.
 
 Supported `Form` commands:
 
