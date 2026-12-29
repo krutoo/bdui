@@ -39,6 +39,8 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
   method,
   resource,
   children,
+  onDone,
+  onFail,
 }: QueryProps) => {
   const { elements, dependencies } = useContext(BehaviorContext);
   const { http } = dependencies;
@@ -91,6 +93,10 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
         data,
         error: null,
       });
+
+      if (onDone) {
+        elements.get(onDone)?.commands.run?.();
+      }
     } catch (error) {
       if (signal.aborted) {
         return;
@@ -103,6 +109,10 @@ export const Query: CoreComponent<'Query', QueryProps> = ({
         status: 'failure',
         error,
       });
+
+      if (onFail) {
+        elements.get(onFail)?.commands.run?.();
+      }
     }
   });
 
