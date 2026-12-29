@@ -81,6 +81,7 @@ export const CommandSequence: CoreComponent<'Command.Sequence', CommandSequenceP
 
   const context = useMemo<CommandSequenceContextValue>(() => {
     return {
+      defined: true,
       registerCommand(command) {
         commands.add(command);
 

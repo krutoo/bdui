@@ -27,16 +27,20 @@ import type { CommandComponent } from './types.ts';
  * </>
  * ```
  */
-export const Command: CommandComponent = ({ id, type, for: target }) => {
+export const Command: CommandComponent = ({ id, type, for: targetId }) => {
   const { elements } = useContext(BehaviorContext);
   const { registerCommand } = useContext(CommandSequenceContext);
 
   const run = useStableCallback(async (ctx: AbortableContext) => {
-    if (!target || !type) {
+    if (!targetId || !type) {
       return;
     }
 
-    const element = elements.get(target);
+    const element = elements.get(targetId);
+
+    if (!element) {
+      return;
+    }
 
     if (type === 'run') {
       await element?.commands?.run?.(ctx);

@@ -5,4 +5,6 @@ export interface QueryProps {
   method?: string;
   resource?: string;
   children?: ReactNode;
+  onDone?: string;
+  onFail?: string;
 }

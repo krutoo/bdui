@@ -69,4 +69,56 @@ describe('fill', () => {
     assert.equal(input, result);
     assert.deepEqual(expected, result);
   });
+
+  test('without defined type keeps type of given value', () => {
+    const square = (a: number) => a * a;
+
+    const result = fill({}, [
+      {
+        key: 'boolean',
+        value: false,
+      },
+      {
+        key: 'number',
+        value: 123.456,
+      },
+      {
+        key: 'bigint',
+        value: 1234n,
+      },
+      {
+        key: 'null',
+        value: null,
+      },
+      {
+        key: 'undefined',
+        value: undefined,
+      },
+      {
+        key: 'object',
+        value: { id: 123, name: 'Sarah' },
+      },
+      {
+        key: 'array',
+        value: [1, 2, 3, 4, 5],
+      },
+      {
+        key: 'function',
+        value: square,
+      },
+    ]);
+
+    const expected = {
+      boolean: false,
+      number: 123.456,
+      bigint: 1234n,
+      null: null,
+      undefined,
+      object: { id: 123, name: 'Sarah' },
+      array: [1, 2, 3, 4, 5],
+      function: square,
+    };
+
+    assert.deepEqual(result, expected);
+  });
 });
