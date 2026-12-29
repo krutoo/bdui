@@ -6,11 +6,13 @@ export interface CommandRegistrationPayload {
 }
 
 export interface CommandSequenceContextValue {
+  defined: boolean;
   registerCommand: (command: CommandRegistrationPayload) => () => void;
 }
 
 export const CommandSequenceContext: Context<CommandSequenceContextValue> =
   createContext<CommandSequenceContextValue>({
+    defined: false,
     registerCommand: () => () => {},
   });
 
