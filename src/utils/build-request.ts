@@ -1,9 +1,13 @@
 import type { RequestParamDefinition } from '#types/http';
 import { fill } from './param.ts';
 
+export interface UnknownRequestParamDefinition extends Omit<RequestParamDefinition, 'value'> {
+  value?: unknown;
+}
+
 export interface HttpRequestDefinition {
   method?: string;
-  params?: RequestParamDefinition[];
+  params?: UnknownRequestParamDefinition[];
 }
 
 /**
@@ -29,14 +33,14 @@ export function buildRequest(
       switch (item.in) {
         case 'query': {
           if (item.key) {
-            searchParams.append(item.key, item.value);
+            searchParams.append(item.key, String(item.value));
           }
           break;
         }
 
         case 'header': {
           if (item.key) {
-            headers.set(item.key, item.value);
+            headers.set(item.key, String(item.value));
           }
           break;
         }

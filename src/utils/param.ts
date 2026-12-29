@@ -1,6 +1,10 @@
 import { isIndex, set, stringToPath } from '#shared/set';
 import type { ParamDefinition, ParamType, Primitive } from '#types/dto';
 
+export interface UnknownParamDefinition extends Omit<ParamDefinition, 'value'> {
+  value?: unknown;
+}
+
 export const parsers: Record<ParamType, (value: unknown) => Primitive> = {
   int: value => parseInt(String(value), 10),
   float: value => parseFloat(String(value)),
@@ -15,7 +19,7 @@ export const parsers: Record<ParamType, (value: unknown) => Primitive> = {
  * @param params Param definition list.
  * @returns Given value.
  */
-export function fill<T>(value: T, params: ParamDefinition[]): T {
+export function fill<T>(value: T, params: UnknownParamDefinition[]): T {
   let result = value;
 
   for (let i = 0; i < params.length; i++) {
@@ -52,6 +56,10 @@ export function init(path: string): Record<string, unknown> | unknown[] {
  * @param type Type.
  * @returns Parsed value.
  */
-function parse(value: unknown, type: ParamType | undefined): Primitive {
-  return (parsers[type ?? 'string'] ?? parsers.string)(value);
+function parse(value: unknown, type: ParamType | undefined): unknown {
+  if (!type) {
+    return value;
+  }
+
+  return (parsers[type] ?? parsers.string)(value);
 }
